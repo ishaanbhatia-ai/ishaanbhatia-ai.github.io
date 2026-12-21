@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cutline · AI clipping studio for creators</title>
+<style>
+:root{color-scheme:dark;--bg:#09090b;--side:#0c0c0f;--panel:#111114;--panel2:#16161a;--line:#222228;--line2:#2e2e35;--ink:#fafafa;--mute:#a1a1aa;--dim:#71717a;--acc:#8b5cf6;--acc2:#a78bfa;--hot:#f43f5e;--ok:#22c55e;--warn:#f5a524;--info:#38bdf8;--ig:#e1306c;--yt:#ff3b30;--tt:#25f4ee}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 Geist,Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+h1{font-size:22px}h2{font-size:14.5px}h3{font-size:13.5px}
+.mono{font-family:"Geist Mono",ui-monospace,Menlo,Consolas,monospace}
+button,select,input,textarea{font:500 13.5px Geist,Inter,system-ui,sans-serif;color:var(--ink)}
+button{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;min-height:34px;padding:0 12px;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{border-color:#44444c;background:#1c1c21}
+button:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff}.pri:hover{background:#7c4ff0;border-color:#7c4ff0}
+.wht{background:var(--ink);border-color:var(--ink);color:#09090b}.wht:hover{background:#e4e4e7}
+select,input,textarea{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;min-height:34px;padding:0 10px;width:100%}
+textarea{padding:8px 10px;min-height:70px;resize:vertical}
+label{display:block;font-size:12px;color:var(--mute);margin:0 0 5px}
+input[type=range]{accent-color:var(--acc);padding:0;border:0;background:none}
+input[type=checkbox]{width:auto;min-height:0;accent-color:var(--acc)}
+.app{display:grid;grid-template-columns:228px 1fr;min-height:100vh}
+aside{background:var(--side);border-right:1px solid var(--line);padding:16px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px;font-weight:650;font-size:16px;letter-spacing:-.02em}
+.logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#8b5cf6,#f43f5e);display:grid;place-items:center}
+.ws{margin:0 4px 12px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:12.5px;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+.grp{font:600 10.5px Geist,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);padding:12px 10px 4px}
+.nav{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;color:var(--mute);border:0;background:none;width:100%;text-align:left;min-height:34px;font-weight:500}
+.nav:hover{background:var(--panel2);color:var(--ink)}
+.nav.on{background:var(--panel2);color:var(--ink);box-shadow:inset 2px 0 0 var(--acc)}
+.nav svg{width:16px;height:16px;flex:none;opacity:.85}
+.nav .ct{margin-left:auto;font:500 11px "Geist Mono",monospace;background:var(--line);padding:1px 7px;border-radius:999px}
+.usage{margin-top:auto;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:12px;color:var(--mute)}
+.meter{height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 4px}.meter span{display:block;height:100%;background:var(--acc)}
+main{padding:24px 28px 70px;max-width:1320px;width:100%}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.sub{color:var(--mute);font-size:13px}
+.dim{color:var(--dim)}
+.p{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.g{display:grid;gap:12px}
+.k4{grid-template-columns:repeat(4,1fr)}.k3{grid-template-columns:repeat(3,1fr)}.k2{grid-template-columns:1fr 1fr}
+.c21{grid-template-columns:2fr 1fr}.c12{grid-template-columns:1fr 2fr}
+.kpi .l{font-size:12.5px;color:var(--mute);display:flex;justify-content:space-between;gap:6px}
+.kpi .v{font:600 28px/1.1 Geist,sans-serif;letter-spacing:-.03em;margin:8px 0 4px;transition:color .4s}
+.kpi .h{font-size:12px;color:var(--dim)}
+.up{color:var(--ok)}.down{color:var(--hot)}
+.bump{color:var(--acc2)!important}
+.badge{display:inline-flex;align-items:center;gap:5px;font:500 11.5px Geist,sans-serif;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--mute);white-space:nowrap}
+.badge i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.b-ok{color:var(--ok);border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.08)}
+.b-warn{color:var(--warn);border-color:rgba(245,165,36,.3);background:rgba(245,165,36,.08)}
+.b-hot{color:#fb7185;border-color:rgba(244,63,94,.3);background:rgba(244,63,94,.08)}
+.b-info{color:var(--info);border-color:rgba(56,189,248,.3);background:rgba(56,189,248,.08)}
+.b-acc{color:var(--acc2);border-color:rgba(139,92,246,.35);background:rgba(139,92,246,.1)}
+.pl{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;font:700 10px Geist,sans-serif;color:#fff;flex:none}
+.pl.ig{background:linear-gradient(45deg,#f58529,#dd2a7b,#8134af)}.pl.yt{background:#ff0033}.pl.tt{background:#000;border:1px solid #333;color:#25f4ee}
+table{width:100%;border-collapse:collapse}
+th{font:500 11.5px Geist,sans-serif;color:var(--dim);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--panel2)}
+.view{display:none}.view.on{display:block}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ok)}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulse 1.6s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+/* thumbnails */
+.th{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:9/16;background:#222;display:flex;align-items:flex-end;justify-content:center;isolation:isolate}
+.th .ov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.65));z-index:1}
+.th .cap{position:relative;z-index:2;margin:0 8px 18%;text-align:center;font:800 13px/1.15 Geist,sans-serif;text-transform:uppercase;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.th .cap em{font-style:normal;color:#facc15}
+.th .sc{position:absolute;top:6px;left:6px;z-index:2;font:700 11px "Geist Mono",monospace;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:6px}
+.th .du{position:absolute;top:6px;right:6px;z-index:2;font:500 10.5px "Geist Mono",monospace;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:6px}
+.th .person{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:62%;aspect-ratio:1/1.15;z-index:0}
+.th .person b{position:absolute;left:50%;top:6%;transform:translateX(-50%);width:42%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.18)}
+.th .person s{position:absolute;left:0;right:0;bottom:0;height:52%;border-radius:48% 48% 0 0;background:rgba(255,255,255,.14)}
+.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.clip{cursor:pointer}
+.clip .t{font-size:12.5px;margin-top:6px;line-height:1.3}
+.clip:hover .th{outline:2px solid var(--acc)}
+/* pipeline */
+.pipe{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.st{font-size:11.5px;padding:2px 8px;border-radius:6px;background:var(--line);color:var(--dim)}
+.st.done{background:rgba(34,197,94,.12);color:#4ade80}.st.run{background:rgba(139,92,246,.18);color:var(--acc2)}
+.prog{height:6px;border-radius:4px;background:var(--line);overflow:hidden}.prog span{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--hot));transition:width .4s}
+/* studio */
+.studio{display:grid;grid-template-columns:300px 1fr 300px;gap:14px}
+.phone{width:100%;max-width:290px;aspect-ratio:9/16;border-radius:26px;border:6px solid #1f1f24;overflow:hidden;position:relative;margin:0 auto;background:#000}
+.phone .th{border-radius:0;height:100%;aspect-ratio:auto}
+.kara{position:absolute;left:8%;right:8%;bottom:20%;z-index:3;text-align:center;font:800 19px/1.2 Geist,sans-serif;text-transform:uppercase;text-shadow:0 3px 8px rgba(0,0,0,.7)}
+.kara span{opacity:.95;transition:color .1s,transform .1s;display:inline-block;margin:0 3px}
+.kara span.on{color:#facc15;transform:scale(1.08)}
+.hook{position:absolute;top:10%;left:8%;right:8%;z-index:3;text-align:center;font:700 14px/1.25 Geist,sans-serif;background:rgba(0,0,0,.55);padding:6px 8px;border-radius:8px}
+.ui-r{position:absolute;right:8px;bottom:26%;z-index:3;display:grid;gap:12px;font-size:10px;text-align:center;color:#ddd}
+.ui-r i{display:block;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.18);margin:0 auto 2px}
+.pbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.2);z-index:3}.pbar span{display:block;height:100%;background:#fff;width:0}
+.score{display:grid;grid-template-columns:110px 1fr 34px;gap:8px;align-items:center;font-size:12.5px;margin:7px 0}
+.score .t{height:7px;border-radius:4px;background:var(--line);overflow:hidden}.score .t span{display:block;height:100%;background:var(--acc)}
+.trans{max-height:330px;overflow:auto;font-size:13px;line-height:1.75;color:var(--mute)}
+.trans mark{background:rgba(139,92,246,.22);color:var(--ink);border-radius:3px;padding:1px 0}
+.trans .ts{font:11px "Geist Mono",monospace;color:var(--dim);margin-right:6px}
+.styles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sty{border:1px solid var(--line2);border-radius:8px;padding:10px 6px;text-align:center;font:800 12px Geist,sans-serif;text-transform:uppercase;cursor:pointer;background:#000}
+.sty.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:30px;background:var(--panel2)}
+.seg button.on{background:var(--ink);color:#09090b}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+/* calendar */
+.cal{display:grid;grid-template-columns:60px repeat(7,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cal .h{background:var(--panel2);padding:8px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line);text-align:center}
+.cal .h b{display:block;color:var(--ink);font-size:15px}
+.cal .tm{font:11px "Geist Mono",monospace;color:var(--dim);padding:6px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.cal .cell{min-height:64px;border-bottom:1px solid var(--line);border-left:1px solid var(--line);padding:4px;display:flex;flex-direction:column;gap:3px}
+.cal .cell.best{background:rgba(139,92,246,.05)}
+.post{display:flex;align-items:center;gap:5px;font-size:11px;padding:3px 5px;border-radius:6px;background:var(--panel2);border:1px solid var(--line2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:grab}
+.post.done{opacity:.55}
+/* charts */
+svg text{font-family:"Geist Mono",ui-monospace,monospace}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:120px 1fr 80px;gap:10px;align-items:center;font-size:13px}
+.bar .t{height:8px;border-radius:5px;background:var(--line);overflow:hidden}.bar .t span{display:block;height:100%;border-radius:5px;transition:width .5s}
+.feed .fi{display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.feed .fi:last-child{border:0}
+.feed .when{margin-left:auto;font:11px "Geist Mono",monospace;color:var(--dim);white-space:nowrap}
+.fi.new{animation:flash 1.2s}
+@keyframes flash{0%{background:rgba(139,92,246,.18)}100%{background:transparent}}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:50;padding:20px}
+.modal.on{display:grid}
+.mbox{background:var(--panel);border:1px solid var(--line2);border-radius:14px;width:min(640px,100%);max-height:90vh;overflow:auto;padding:20px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form .full{grid-column:1/-1}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:10px 14px;font-size:13px;z-index:60;transform:translateY(120px);transition:transform .3s;max-width:360px}
+.toast.on{transform:none}
+/* workflow */
+.wf{overflow:auto;border:1px solid var(--line);border-radius:12px;background:radial-gradient(circle,#1c1c22 1px,transparent 1px) 0 0/18px 18px,#0b0b0e}
+.node rect{fill:#16161a;stroke:#2e2e35}
+.node.act rect{stroke:var(--acc);fill:#1a1525}
+.node.ok rect{stroke:var(--ok)}
+.edge{fill:none;stroke:#3a3a44;stroke-width:1.6}
+.edge.act{stroke:var(--acc);stroke-dasharray:6 6;animation:dash .6s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-12}}
+.guard li{margin:6px 0}
+.note{font-size:12.5px;color:var(--dim);line-height:1.6}
+.empty{padding:30px;text-align:center;color:var(--dim)}
+.ctl{margin-bottom:14px}.ctl .hd{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;font-size:13px;color:var(--mute)}.ctl .hd b{font:600 13.5px "Geist Mono",monospace;color:var(--ink)}
+.ctl input{width:100%}
+.math{font:12.5px/1.9 "Geist Mono",monospace;color:var(--mute)}.math b{color:var(--ink);font-weight:500}
+@media(max-width:1100px){.studio{grid-template-columns:1fr 1fr}.studio>:last-child{grid-column:1/-1}}
+@media(max-width:860px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.grp,.usage,.ws{display:none}.k4{grid-template-columns:1fr 1fr}.k3,.k2,.c21,.c12,.studio,.form{grid-template-columns:1fr}main{padding:16px}.cal{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><div class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></div>Cutline</div>
+  <div class="ws"><span>Workspace · <b style="color:var(--ink)">Studio</b></span><span class="badge b-acc">Agency</span></div>
+  <div class="grp">Create</div>
+  <button class="nav on" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Overview</button>
+  <button class="nav" data-v="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H4z"/><path d="m10 8 4 2-4 2z"/><path d="M8 20h8"/></svg>Projects <span class="ct" id="ctProj">0</span></button>
+  <button class="nav" data-v="studio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M10 17h4"/></svg>Clip studio</button>
+  <button class="nav" data-v="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>Review queue <span class="ct" id="ctRev">0</span></button>
+  <div class="grp">Publish</div>
+  <button class="nav" data-v="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
+  <button class="nav" data-v="accounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>Accounts</button>
+  <div class="grp">Grow</div>
+  <button class="nav" data-v="analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</button>
+  <button class="nav" data-v="campaigns"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2"/></svg>Campaigns</button>
+  <button class="nav" data-v="clients"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Clients</button>
+  <button class="nav" data-v="forecast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>Forecast</button>
+  <div class="grp">System</div>
+  <button class="nav" data-v="arch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8M18 8l-5 8"/></svg>Workflow</button>
+  <div class="usage"><div style="display:flex;justify-content:space-between"><span>Render minutes</span><b class="mono" id="minUsed" style="color:var(--ink)">412</b></div><div class="meter"><span id="minBar" style="width:41%"></span></div><span class="dim">of 1,000 this month</span></div>
+</aside>
+
+<main>
+<!-- OVERVIEW -->
+<section class="view on" id="v-overview">
+  <div class="top"><div><h1>Good evening, Studio</h1><div class="sub">Everything your clips did today, updating live</div></div>
+    <div style="display:flex;gap:8px;align-items:center"><span class="live"><i></i>Live</span><button class="pri" onclick="openNew()">+ New project</button></div></div>
+  <div class="g k4">
+    <div class="p kpi"><div class="l">Views today</div><div class="v" id="kViews"></div><div class="h" id="kViewsH"></div></div>
+    <div class="p kpi"><div class="l">Est. earnings this month</div><div class="v" id="kEarn"></div><div class="h" id="kEarnH"></div></div>
+    <div class="p kpi"><div class="l">Clips published · 7 days</div><div class="v" id="kPub"></div><div class="h" id="kPubH"></div></div>
+    <div class="p kpi"><div class="l">Waiting for approval</div><div class="v" id="kRev"></div><div class="h">clips ready to schedule</div></div>
+  </div>
+  <div class="g c21" style="margin-top:12px">
+    <div class="p"><div class="ph"><h2>Views · last 24 hours</h2><div class="chips"><span class="badge"><span class="pl ig" style="width:10px;height:10px"></span>Instagram</span><span class="badge"><span class="pl yt" style="width:10px;height:10px"></span>YouTube</span><span class="badge"><span class="pl tt" style="width:10px;height:10px"></span>TikTok</span></div></div>
+      <svg id="ovChart" viewBox="0 0 640 220" width="100%" height="220" role="img" aria-label="Views over the last 24 hours"></svg></div>
+    <div class="p"><div class="ph"><h2>Activity</h2><span class="sub">pipeline events</span></div><div class="feed" id="feed"></div></div>
+  </div>
+  <div class="g c21" style="margin-top:12px">
+    <div class="p"><div class="ph"><h2>Top clips this week</h2><button onclick="go('analytics')">All analytics →</button></div><div class="clips" id="topClips"></div></div>
+    <div class="p"><div class="ph"><h2>Up next</h2><button onclick="go('calendar')">Calendar →</button></div><div id="upNext"></div></div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="view" id="v-projects">
+  <div class="top"><div><h1>Projects</h1><div class="sub">Long videos in, short clips out. Each project runs through the full pipeline.</div></div><button class="pri" onclick="openNew()">+ New project</button></div>
+  <div class="p" style="padding:6px 8px"><table><thead><tr><th>Source video</th><th>Client</th><th>Length</th><th>Pipeline</th><th>Clips</th><th></th></tr></thead><tbody id="tProj"></tbody></table></div>
+</section>
+
+<!-- STUDIO -->
+<section class="view" id="v-studio">
+  <div class="top"><div><h1 id="stTitle">Clip studio</h1><div class="sub" id="stSub"></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="stPick" style="width:260px" aria-label="Choose clip"></select><button id="stPrev">←</button><button id="stNext">→</button></div></div>
+  <div class="studio">
+    <div class="p">
+      <div class="phone" id="phone"></div>
+      <div style="display:flex;justify-content:center;gap:8px;margin-top:10px"><button id="playBtn" class="wht" style="min-width:90px">▶ Play</button><div class="seg" id="ratio"><button class="on" data-r="9/16">9:16</button><button data-r="1/1">1:1</button><button data-r="4/5">4:5</button></div></div>
+    </div>
+    <div class="g" style="align-content:start">
+      <div class="p"><div class="ph"><h2>Transcript</h2><span class="sub">highlighted = this clip · AI picked the in/out points</span></div><div class="trans" id="trans"></div></div>
+      <div class="p"><div class="ph"><h2>Post copy</h2><button id="regen">↻ Rewrite with AI</button></div>
+        <div class="form"><div class="full"><label for="hookIn">On-screen hook</label><input id="hookIn"></div>
+          <div class="full"><label for="capIn">Caption</label><textarea id="capIn"></textarea></div>
+          <div class="full"><label>Hashtags</label><div class="chips" id="tags"></div></div></div></div>
+    </div>
+    <div class="g" style="align-content:start">
+      <div class="p"><div class="ph"><h2>Virality score</h2><b class="mono" id="vScore" style="font-size:22px;color:var(--acc2)"></b></div><div id="scores"></div><div class="note" id="why" style="margin-top:8px"></div></div>
+      <div class="p"><h2 style="margin-bottom:10px">Caption style</h2><div class="styles" id="styles"></div>
+        <div style="margin-top:12px;display:grid;gap:8px;font-size:13px">
+          <label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin:0"><input type="checkbox" checked id="optFace"> Auto-reframe on speaker's face</label>
+          <label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin:0"><input type="checkbox" checked id="optFill"> Remove filler words &amp; silences</label>
+          <label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin:0"><input type="checkbox" id="optBroll"> Add AI B-roll</label>
+          <label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin:0"><input type="checkbox" checked id="optHin"> Hinglish captions</label></div></div>
+      <div class="p"><h2 style="margin-bottom:10px">Publish to</h2><div class="chips" id="pubTo"></div>
+        <div style="display:flex;gap:8px;margin-top:12px"><button class="pri" style="flex:1" id="approveBtn">Approve &amp; schedule</button><button id="rejectBtn">Discard</button></div>
+        <div class="note" id="slotNote" style="margin-top:8px"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEW -->
+<section class="view" id="v-review">
+  <div class="top"><div><h1>Review queue</h1><div class="sub">Nothing is posted until a person approves it. Open a clip to edit, or approve the best in bulk.</div></div><button class="pri" id="bulkApprove">Approve all scoring 80+</button></div>
+  <div class="p"><div class="clips" id="revClips"></div></div>
+</section>
+
+<!-- CALENDAR -->
+<section class="view" id="v-calendar">
+  <div class="top"><div><h1>Calendar</h1><div class="sub">Posts are spaced to look human: max 3 per account per day, never the same clip everywhere at once. Shaded slots are your audience's best times.</div></div><div class="chips"><span class="badge b-acc">Auto-schedule on</span></div></div>
+  <div class="cal" id="cal"></div>
+</section>
+
+<!-- ACCOUNTS -->
+<section class="view" id="v-accounts">
+  <div class="top"><div><h1>Accounts</h1><div class="sub">Connected through each platform's official API. Health watches for reach drops and spam flags.</div></div><button onclick="toast('Opens the platform\u2019s official sign-in to connect an account')">+ Connect account</button></div>
+  <div class="p" style="padding:6px 8px"><table><thead><tr><th>Account</th><th>Client</th><th>Followers</th><th>Posts today</th><th>Avg. views / clip</th><th>Health</th><th>Auto-post</th></tr></thead><tbody id="tAcc"></tbody></table></div>
+</section>
+
+<!-- ANALYTICS -->
+<section class="view" id="v-analytics">
+  <div class="top"><div><h1>Analytics</h1><div class="sub">Last 30 days across every connected account</div></div><div class="seg" id="anRange"><button data-d="7">7d</button><button class="on" data-d="30">30d</button><button data-d="90">90d</button></div></div>
+  <div class="g k4" id="anKpis"></div>
+  <div class="g c21" style="margin-top:12px">
+    <div class="p"><div class="ph"><h2>Daily views by platform</h2></div><svg id="anChart" viewBox="0 0 640 230" width="100%" role="img" aria-label="Daily views by platform"></svg></div>
+    <div class="p"><div class="ph"><h2>What works</h2><span class="sub">avg views by clip type</span></div><div class="bars" id="anTypes"></div></div>
+  </div>
+  <div class="p" style="margin-top:12px;padding:6px 8px"><table><thead><tr><th></th><th>Clip</th><th>Platform</th><th>Views</th><th>Watch-through</th><th>Shares</th><th>Earned</th></tr></thead><tbody id="tClips"></tbody></table></div>
+</section>
+
+<!-- CAMPAIGNS -->
+<section class="view" id="v-campaigns">
+  <div class="top"><div><h1>Campaigns</h1><div class="sub">Clipping programmes where creators pay per approved view. Only creators who have given permission are listed.</div></div></div>
+  <div class="g k3" id="campKpis"></div>
+  <div class="p" style="margin-top:12px;padding:6px 8px"><table><thead><tr><th>Campaign</th><th>Pays</th><th>Budget left</th><th>Your approved views</th><th>Earned</th><th>Status</th></tr></thead><tbody id="tCamp"></tbody></table></div>
+</section>
+
+<!-- CLIENTS -->
+<section class="view" id="v-clients">
+  <div class="top"><div><h1>Clients</h1><div class="sub">Sell the pipeline as a monthly service. Each client gets clips, captions and posting done for them.</div></div><button onclick="toast('Add client: name, plan, brand kit, accounts to post to')">+ Add client</button></div>
+  <div class="g k3" id="cliKpis"></div>
+  <div class="p" style="margin-top:12px;padding:6px 8px"><table><thead><tr><th>Client</th><th>Plan</th><th>Clips this month</th><th>Views</th><th>Fee / month</th><th>Invoice</th></tr></thead><tbody id="tCli"></tbody></table></div>
+</section>
+
+<!-- FORECAST -->
+<section class="view" id="v-forecast">
+  <div class="top"><div><h1>Forecast</h1><div class="sub">What could this make? Move the sliders. Estimates, not promises.</div></div>
+    <div class="seg" id="fcPre"><button data-p="slow">Slow start</button><button class="on" data-p="base">Expected</button><button data-p="good">Going well</button></div></div>
+  <div class="g c12">
+    <div class="p">
+      <div class="ctl"><div class="hd">Accounts <b id="fAccV"></b></div><input type="range" id="fAcc" min="1" max="10"></div>
+      <div class="ctl"><div class="hd">Clips per account per day <b id="fCpaV"></b></div><input type="range" id="fCpa" min="1" max="10"></div>
+      <div class="ctl"><div class="hd">Avg approved views per clip <b id="fViewsV"></b></div><input type="range" id="fViews" min="0" max="100"></div>
+      <div class="ctl"><div class="hd">Pay per 1,000 views <b id="fCpmV"></b></div><input type="range" id="fCpm" min="0.2" max="3" step="0.05"></div>
+      <div class="ctl"><div class="hd">Platform fee <b id="fFeeV"></b></div><input type="range" id="fFee" min="0" max="30"></div>
+      <div class="ctl"><div class="hd">Monthly growth in views <b id="fGrV"></b></div><input type="range" id="fGr" min="0" max="40"></div>
+      <div class="ctl"><div class="hd">Monthly costs <b id="fCostV"></b></div><input type="range" id="fCost" min="0" max="20000" step="500"></div>
+      <div class="ctl"><div class="hd">Paying clients <b id="fCliV"></b></div><input type="range" id="fCli" min="0" max="10"></div>
+      <div class="ctl"><div class="hd">Fee per client / month <b id="fFee2V"></b></div><input type="range" id="fFee2" min="5000" max="60000" step="1000"></div>
+      <div class="ctl" style="margin:0"><div class="hd">Monthly goal <b id="fGoalV"></b></div><input type="range" id="fGoal" min="25000" max="400000" step="5000"></div>
+    </div>
+    <div class="g" style="align-content:start">
+      <div class="g k4">
+        <div class="p kpi"><div class="l">Clipping · per day</div><div class="v" id="fDay" style="color:var(--acc2)"></div><div class="h" id="fDayH"></div></div>
+        <div class="p kpi"><div class="l">Clipping · per month</div><div class="v" id="fMon"></div><div class="h">after costs</div></div>
+        <div class="p kpi"><div class="l">Clients · per month</div><div class="v" id="fCliM"></div><div class="h" id="fCliH"></div></div>
+        <div class="p kpi"><div class="l">Goal reached</div><div class="v" id="fHit"></div><div class="h" id="fHitH"></div></div>
+      </div>
+      <div class="p"><div class="ph"><h2>12-month projection</h2><span class="sub"><span style="color:var(--acc)">■</span> clipping &nbsp;<span style="color:var(--info)">■</span> clients &nbsp;<span style="color:var(--ok)">- -</span> goal</span></div><svg id="fChart" viewBox="0 0 680 240" width="100%" role="img" aria-label="12-month income projection"></svg></div>
+      <div class="g k2"><div class="p"><h3 style="margin-bottom:8px">How today's number is worked out</h3><div class="math" id="fMath"></div></div>
+        <div class="p"><h3 style="margin-bottom:8px">To hit your goal</h3><div class="note" id="fNeed" style="font-size:13.5px;color:var(--mute)"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCH -->
+<section class="view" id="v-arch">
+  <div class="top"><div><h1>Workflow</h1><div class="sub">How one long video becomes scheduled, captioned clips. Click a step to see what it does.</div></div><button class="pri" id="runWf">▶ Run on a sample video</button></div>
+  <div class="wf"><svg id="wf" viewBox="0 0 1290 385" width="100%" style="min-width:900px;display:block" role="img" aria-label="Pipeline diagram"></svg></div>
+  <div class="g c21" style="margin-top:12px">
+    <div class="p"><div class="ph"><h2 id="wfT">Pick a step</h2><span class="badge" id="wfTool"></span></div><div class="sub" id="wfD">Each box is one stage. The highlighted path is what runs when a new video arrives.</div><pre class="mono" id="wfIO" style="margin:12px 0 0;font-size:12px;color:var(--mute);white-space:pre-wrap;background:var(--panel2);border-radius:8px;padding:10px;display:none"></pre></div>
+    <div class="p"><h2 style="margin-bottom:8px">Guardrails</h2><ul class="note guard" style="padding-left:18px;margin:0;color:var(--mute)">
+      <li>Only clips sources the creator owns or has licensed; each project stores the permission.</li>
+      <li>Human approval before anything posts.</li>
+      <li>Posting pace caps per account; no identical clip on all accounts at once.</li>
+      <li>Duplicate and re-upload detection before posting.</li>
+      <li>Official platform APIs only: no scraping, no fake engagement.</li>
+      <li>Captions and hooks checked against the transcript so nothing is misquoted.</li></ul></div>
+  </div>
+</section>
+</main>
+</div>
+
+<!-- NEW PROJECT MODAL -->
+<div class="modal" id="mNew" role="dialog" aria-modal="true" aria-labelledby="mNewT"><div class="mbox">
+  <div class="ph"><h2 id="mNewT">New project</h2><button onclick="closeNew()" aria-label="Close">✕</button></div>
+  <div id="newForm" class="form">
+    <div class="full"><label for="nSrc">Video link or upload</label><input id="nSrc" value="https://youtube.com/watch?v=podcast-ep-47"></div>
+    <div><label for="nCli">Client</label><select id="nCli"></select></div>
+    <div><label for="nLen">Clip length</label><select id="nLen"><option>15–30 s</option><option selected>30–60 s</option><option>60–90 s</option></select></div>
+    <div><label for="nNum">How many clips</label><select id="nNum"><option>5</option><option selected>8</option><option>12</option></select></div>
+    <div><label for="nLang">Language</label><select id="nLang"><option>English</option><option selected>Hinglish</option><option>Hindi</option></select></div>
+    <div class="full"><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="nPerm" checked> I own this video or have the creator's permission to clip it</label></div>
+    <div class="full"><button class="pri" style="width:100%" id="nGo">Find the best clips</button></div>
+  </div>
+  <div id="newRun" style="display:none"><div class="pipe" id="newSteps" style="margin-bottom:12px"></div><div class="prog"><span id="newBar" style="width:0"></span></div><div class="sub" id="newMsg" style="margin-top:8px"></div></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;const pick=a=>a[Math.floor(R()*a.length)];
+const n=v=>Math.round(v).toLocaleString("en-IN");
+const k=v=>v>=1e6?(v/1e6).toFixed(v>=1e7?0:1)+"M":v>=1e3?(v/1e3).toFixed(v>=1e5?0:1)+"K":String(Math.round(v));
+const inr=v=>{v=Math.round(v);const a=Math.abs(v);return(v<0?"−":"")+(a>=1e5?"₹"+(a/1e5).toFixed(2)+"L":"₹"+a.toLocaleString("en-IN"))};
+const FX=88;
+let toastT;function toast(m){$("#toast").innerHTML=m;$("#toast").classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>$("#toast").classList.remove("on"),2600)}
+
+/* ---------------- data ---------------- */
+const CLIENTS=[
+ {id:"mm",name:"The Money Mile",kind:"Finance podcast · Hinglish",plan:"Growth",fee:30000,quota:60,color:["#0f766e","#14b8a6"]},
+ {id:"fr",name:"Fit with Riya",kind:"Fitness coach",plan:"Starter",fee:15000,quota:30,color:["#be185d","#f472b6"]},
+ {id:"da",name:"Dr. Arjun Explains",kind:"Health educator",plan:"Growth",fee:30000,quota:60,color:["#1d4ed8","#60a5fa"]},
+ {id:"fd",name:"Founder Diaries",kind:"Startup interviews",plan:"Pro",fee:45000,quota:100,color:["#7c2d12","#fb923c"]},
+ {id:"own",name:"Own channels",kind:"Clipping programmes",plan:"—",fee:0,quota:0,color:["#4c1d95","#a78bfa"]}];
+const CL=Object.fromEntries(CLIENTS.map(c=>[c.id,c]));
+const HOOKS={
+ mm:["Why your SIP isn't making you rich","The 50-30-20 rule is broken","Stop buying this insurance","₹1 crore by 40 — the real maths","Credit card trick banks hate","Rent vs buy in Mumbai, honestly"],
+ fr:["Do this before every workout","3 moves that fixed my back","You're eating protein wrong","10-minute desk stretch","Why you're not losing fat"],
+ da:["The truth about sugar","Sleep is your superpower","Doctors don't say this enough","Stop taking this supplement","What 10,000 steps really does"],
+ fd:["I got rejected by 40 investors","How we hit ₹1 crore ARR","The hire that almost killed us","Never raise money like this","Cold email that got a meeting"],
+ own:["He quit a ₹40L job for this","This 19-year-old built an app","The interview question nobody passes","Why cheap phones are winning"]};
+const TYPES=["Hot take","Story","How-to","Myth-bust","Number reveal"];
+let CLIPS=[],id=1;
+function mkClip(cid,status){const c=CL[cid];const h=pick(HOOKS[cid]);const sc=Math.round(55+R()*42);const plats=cid==="own"?["ig","yt","tt"]:pick([["ig","yt"],["ig"],["ig","yt","tt"]]);
+ const v=status==="published"?Math.round(Math.pow(R(),2.2)*120000+600):0;
+ return{id:id++,client:cid,hook:h,score:sc,dur:Math.round(24+R()*40),type:pick(TYPES),status,plats,views:v,wt:Math.round(28+R()*45),shares:Math.round(v*(0.004+R()*0.012)),
+  start:Math.round(R()*2400),scores:{Hook:Math.min(99,sc+Math.round(R()*14-7)),Pacing:Math.min(99,sc+Math.round(R()*16-8)),Emotion:Math.min(99,sc+Math.round(R()*18-9)),"Trend fit":Math.min(99,sc+Math.round(R()*20-10)),Clarity:Math.min(99,sc+Math.round(R()*10-5))},style:0,
+  caption:"",tags:[]}}
+for(const c of CLIENTS){for(let i=0;i<(c.id==="own"?10:7);i++)CLIPS.push(mkClip(c.id,"published"));for(let i=0;i<(c.id==="fd"?3:2);i++)CLIPS.push(mkClip(c.id,"review"));for(let i=0;i<3;i++)CLIPS.push(mkClip(c.id,"scheduled"))}
+CLIPS.forEach(writeCopy);
+function writeCopy(c){const lines={mm:"Most people get this wrong. Save this before your next salary hits 💸",fr:"Try this today and tell me how it feels 💪",da:"Share this with someone who needs to hear it 🩺",fd:"Building something? This one's for you 🚀",own:"Watch till the end 👀"};
+ c.caption=`${c.hook}. ${lines[c.client]}`;const tg={mm:["personalfinance","moneytips","investing","sip"],fr:["fitness","workout","homeworkout","health"],da:["health","doctor","wellness","facts"],fd:["startup","founder","business","entrepreneur"],own:["motivation","viral","career","tech"]};c.tags=[...tg[c.client].slice(0,3),pick(["reels","shorts","india","learn"])]}
+
+let PROJECTS=[
+ {id:1,title:"Ep 47 · Why middle-class India stays broke",client:"mm",len:"1h 12m",stage:5,clips:8},
+ {id:2,title:"Full-body mobility class (live)",client:"fr",len:"48m",stage:5,clips:6},
+ {id:3,title:"Founder Diaries · Neha, fintech",client:"fd",len:"1h 34m",stage:3,clips:0},
+ {id:4,title:"Q&A: diabetes myths",client:"da",len:"56m",stage:5,clips:7},
+ {id:5,title:"Startup podcast clip programme #12",client:"own",len:"2h 05m",stage:5,clips:12}];
+const STAGES=["Upload","Transcribe","Find moments","Reframe & render","Captions","Ready"];
+const CAMPS=[
+ {name:"Founder podcast · clip programme",cpm:1.2,budget:2500,left:1480,views:612000,status:"Active"},
+ {name:"Finance creator · Hinglish shorts",cpm:0.9,budget:1500,left:640,views:388000,status:"Active"},
+ {name:"Tech reviewer · launch week",cpm:1.5,budget:1000,left:0,views:241000,status:"Budget used"},
+ {name:"Motivation channel · evergreen",cpm:0.6,budget:800,left:530,views:96000,status:"Active"}];
+const ACCTS=[
+ {h:"@moneymile.clips",p:"ig",client:"mm",f:48200,avg:9400,health:"good"},{h:"Money Mile Shorts",p:"yt",client:"mm",f:21600,avg:14800,health:"good"},
+ {h:"@fitwithriya",p:"ig",client:"fr",f:132000,avg:22000,health:"good"},{h:"@drarjunexplains",p:"ig",client:"da",f:86400,avg:12900,health:"watch"},
+ {h:"Founder Diaries Clips",p:"yt",client:"fd",f:39100,avg:18200,health:"good"},{h:"@founderdiaries",p:"tt",client:"fd",f:27400,avg:9600,health:"good"},
+ {h:"@studio.clips",p:"ig",client:"own",f:6200,avg:1900,health:"new"},{h:"Studio Shorts",p:"yt",client:"own",f:3100,avg:2600,health:"new"},{h:"@studio.cuts",p:"tt",client:"own",f:4800,avg:1400,health:"good"}];
+ACCTS.forEach(a=>{a.today=Math.floor(R()*3);a.auto=a.health!=="watch"});
+const LIVE={views:184320,earn:38450,pub:46,hist:Array.from({length:24},(_,i)=>{const b=4200+3800*Math.sin((i-6)/24*Math.PI*2)**2+R()*1500;return{ig:b*0.55,yt:b*0.3,tt:b*0.15}})};
+let FEED=[["ok","Published “"+CLIPS[0].hook+"” to Instagram","2m"],["acc","Found 8 moments in Ep 47 · Money Mile","9m"],["info","Rendered 6 clips · Fit with Riya","14m"],["warn","Reach dip on @drarjunexplains · pace lowered","31m"],["ok","Campaign payout approved · $214","1h"]];
+
+/* ---------------- thumb ---------------- */
+function thumb(c,opts={}){const cl=CL[c.client].color,h=c.hook.split(" ");const mid=Math.floor(h.length/2);
+ const cap=h.map((w,i)=>i===mid||i===mid+1?`<em>${esc(w)}</em>`:esc(w)).join(" ");
+ return `<div class="th" style="background:linear-gradient(160deg,${cl[0]},${cl[1]} 120%)">${opts.noScore?"":`<span class="sc" style="color:${c.score>=80?"#4ade80":c.score>=65?"#facc15":"#fda4af"}">${c.score}</span>`}<span class="du">${Math.floor(c.dur/60)}:${String(c.dur%60).padStart(2,"0")}</span><div class="person"><b></b><s></s></div><div class="ov"></div>${opts.noCap?"":`<div class="cap">${cap}</div>`}</div>`}
+const plat=p=>`<span class="pl ${p}" title="${{ig:"Instagram",yt:"YouTube",tt:"TikTok"}[p]}">${{ig:"IG",yt:"▶",tt:"♪"}[p]}</span>`;
+
+/* ---------------- nav ---------------- */
+let view="overview";
+function go(v){view=v;$$(".view").forEach(e=>e.classList.toggle("on",e.id==="v-"+v));$$(".nav").forEach(b=>b.classList.toggle("on",b.dataset.v===v));render[v]&&render[v]();window.scrollTo(0,0)}
+$$(".nav").forEach(b=>b.onclick=()=>go(b.dataset.v));
+const render={};
+
+/* ---------------- overview ---------------- */
+function counts(){$("#ctRev").textContent=CLIPS.filter(c=>c.status==="review").length;$("#ctProj").textContent=PROJECTS.length}
+render.overview=()=>{
+ const pub7=CLIPS.filter(c=>c.status==="published").length;
+ setK("#kViews",k(LIVE.views));$("#kViewsH").innerHTML=`<span class="up">▲ 18%</span> vs yesterday`;
+ setK("#kEarn",inr(LIVE.earn));$("#kEarnH").textContent="clients + campaigns";
+ setK("#kPub",LIVE.pub);$("#kPubH").textContent=`across ${ACCTS.length} accounts`;
+ setK("#kRev",CLIPS.filter(c=>c.status==="review").length);
+ drawArea("#ovChart",LIVE.hist,["ig","yt","tt"],["#e1306c","#ff3b30","#25f4ee"],i=>(i%6===0?`-${24-i}h`:""),true);
+ $("#feed").innerHTML=FEED.slice(0,7).map((f,i)=>`<div class="fi ${i===0&&f.fresh?"new":""}"><span class="badge b-${f[0]}"><i></i></span><span>${esc(f[1])}</span><span class="when">${f[2]}</span></div>`).join("");
+ const top=CLIPS.filter(c=>c.status==="published").sort((a,b)=>b.views-a.views).slice(0,6);
+ $("#topClips").innerHTML=top.map(c=>`<div class="clip" onclick="openStudio(${c.id})">${thumb(c,{noScore:1})}<div class="t">${esc(c.hook)}</div><div class="sub mono" style="font-size:11.5px">${k(c.views)} views</div></div>`).join("");
+ const nx=CLIPS.filter(c=>c.status==="scheduled").slice(0,6);
+ $("#upNext").innerHTML=nx.map((c,i)=>`<div class="fi" style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer" onclick="openStudio(${c.id})">${c.plats.map(plat).join("")}<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.hook)}</span><span class="when mono dim" style="font-size:11px">${["6:30 pm","7:15 pm","8:00 pm","9:30 pm","Tmrw 8 am","Tmrw 1 pm"][i]}</span></div>`).join("");
+};
+function setK(sel,val){const e=$(sel);if(e.textContent!==String(val)){if(e.textContent){e.classList.add("bump");setTimeout(()=>e.classList.remove("bump"),700)}e.textContent=val}}
+function drawArea(sel,data,keys,cols,lab,stack){const W=640,H=sel==="#anChart"?230:220,L=44,Rr=8,T=10,B=24;
+ const tot=data.map(d=>keys.reduce((a,k2)=>a+d[k2],0)),mx=Math.max(...tot)*1.15,x=i=>L+(W-L-Rr)*i/(data.length-1),y=v=>T+(H-T-B)*(1-v/mx);
+ let g="";for(let i=0;i<=3;i++){const v=mx*i/3;g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="#222228"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" fill="#71717a" font-size="10">${k(v)}</text>`}
+ let base=data.map(()=>0);
+ keys.forEach((kk,j)=>{const top=data.map((d,i)=>base[i]+d[kk]);const pts=top.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`);const bot=base.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).reverse();
+  g+=`<polygon points="${pts.join(" ")} ${bot.join(" ")}" fill="${cols[j]}" fill-opacity=".22"/><polyline points="${pts.join(" ")}" fill="none" stroke="${cols[j]}" stroke-width="1.8"/>`;base=top});
+ data.forEach((d,i)=>{const t=lab(i);if(t)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" fill="#71717a" font-size="10">${t}</text>`});
+ $(sel).innerHTML=g}
+
+/* live ticks */
+setInterval(()=>{if(document.hidden)return;
+ const add=Math.round(800+R()*2600);LIVE.views+=add;LIVE.earn+=add/1000*0.95*FX*(0.5+R()*0.4);
+ const last=LIVE.hist[LIVE.hist.length-1];last.ig+=add*0.55;last.yt+=add*0.3;last.tt+=add*0.15;
+ if(R()<0.3){LIVE.hist.shift();LIVE.hist.push({ig:last.ig*0.8+R()*900,yt:last.yt*0.8+R()*500,tt:last.tt*0.8+R()*300})}
+ const pc=CLIPS.filter(c=>c.status==="published");const c=pick(pc);c.views+=add;
+ const r=R();let ev;
+ if(r<0.25){const s=CLIPS.find(x=>x.status==="scheduled");if(s){s.status="published";s.views=Math.round(200+R()*900);LIVE.pub++;ev=["ok",`Published “${s.hook}” to ${s.plats.map(p=>({ig:"Instagram",yt:"YouTube",tt:"TikTok"})[p]).join(" + ")}`]}}
+ else if(r<0.4){const nc=mkClip(pick(CLIENTS).id,"review");writeCopy(nc);CLIPS.push(nc);ev=["acc",`New clip ready for review · ${CL[nc.client].name} · score ${nc.score}`]}
+ else if(r<0.55)ev=["info",`“${c.hook}” passed ${k(Math.ceil(c.views/1000)*1000)} views`];
+ if(ev){FEED.unshift([...ev,"now"]);FEED[0].fresh=1;FEED.forEach((f,i)=>{if(i>0&&f[2]==="now")f[2]="1m"});FEED=FEED.slice(0,12)}
+ const used=Math.min(1000,+$("#minUsed").textContent+ (R()<.3?1:0));$("#minUsed").textContent=used;$("#minBar").style.width=used/10+"%";
+ counts();if(view==="overview")render.overview();},2800);
+
+/* ---------------- projects ---------------- */
+render.projects=()=>{$("#tProj").innerHTML=PROJECTS.map(p=>`<tr class="row" onclick="${p.stage>=5?`go('review')`:""}"><td><b>${esc(p.title)}</b></td><td>${esc(CL[p.client].name)}</td><td class="mono">${p.len}</td><td><div class="pipe">${STAGES.map((s,i)=>`<span class="st ${i<p.stage?"done":i===p.stage?"run":""}">${s}</span>`).join("")}</div></td><td class="mono">${p.clips||"–"}</td><td>${p.stage>=5?'<span class="badge b-ok"><i></i>Ready</span>':'<span class="badge b-acc"><i></i>Running</span>'}</td></tr>`).join("")};
+function openNew(){$("#nCli").innerHTML=CLIENTS.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");$("#newForm").style.display="grid";$("#newRun").style.display="none";$("#mNew").classList.add("on");$("#nSrc").focus()}
+function closeNew(){$("#mNew").classList.remove("on")}
+$("#mNew").onclick=e=>{if(e.target.id==="mNew")closeNew()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeNew()});
+$("#nGo").onclick=()=>{
+ if(!$("#nPerm").checked){toast("Cutline only clips videos you own or have permission to use.");return}
+ const cid=$("#nCli").value,num=+$("#nNum").value,title=$("#nSrc").value.includes("youtube")?"Podcast episode · new upload":$("#nSrc").value.slice(0,40);
+ const p={id:PROJECTS.length+1,title,client:cid,len:"1h 03m",stage:0,clips:0};PROJECTS.unshift(p);
+ $("#newForm").style.display="none";$("#newRun").style.display="block";
+ const msgs=["Uploading and checking the file…","Transcribing with Whisper · word-level timestamps…","Claude is reading the transcript and picking the strongest moments…","Cropping to 9:16 and following the speaker's face…","Burning in animated captions…","Done"];
+ let s=0;const step=()=>{p.stage=s;$("#newSteps").innerHTML=STAGES.map((t,i)=>`<span class="st ${i<s?"done":i===s?"run":""}">${t}</span>`).join("");$("#newBar").style.width=(s/5*100)+"%";$("#newMsg").textContent=msgs[s];
+  if(s<5){s++;setTimeout(step,900+R()*600)}else{p.clips=num;for(let i=0;i<num;i++){const c=mkClip(cid,"review");writeCopy(c);CLIPS.push(c)}counts();FEED.unshift(["acc",`Found ${num} moments in “${title}”`,"now"]);
+   setTimeout(()=>{closeNew();toast(`<b>${num} clips</b> ready for review`);go("review")},800)}};step()};
+
+/* ---------------- studio ---------------- */
+let cur=null,playing=false,playT=null,ph=0;
+const CSTY=[{n:"Bold pop",f:"#fff",h:"#facc15"},{n:"Clean violet",f:"#fff",h:"#a78bfa"},{n:"Karaoke green",f:"#cbd5e1",h:"#22c55e"},{n:"Neon cyan",f:"#f0abfc",h:"#22d3ee"}];
+function openStudio(cid){cur=CLIPS.find(c=>c.id===cid)||CLIPS.find(c=>c.status==="review")||CLIPS[0];go("studio")}
+render.studio=()=>{if(!cur)cur=CLIPS.find(c=>c.status==="review")||CLIPS[0];const c=cur,cl=CL[c.client];
+ $("#stPick").innerHTML=CLIPS.map(x=>`<option value="${x.id}" ${x.id===c.id?"selected":""}>#${x.id} · ${esc(x.hook)}</option>`).join("");
+ $("#stTitle").textContent=c.hook;$("#stSub").innerHTML=`${esc(cl.name)} · ${c.type} · ${c.dur}s · ${statusBadge(c.status)}`;
+ drawPhone();
+ const words=transcript(c);$("#trans").innerHTML=words;
+ $("#hookIn").value=c.hook;$("#capIn").value=c.caption;$("#tags").innerHTML=c.tags.map(t=>`<span class="badge">#${esc(t)}</span>`).join("");
+ $("#vScore").textContent=c.score;
+ $("#scores").innerHTML=Object.entries(c.scores).map(([a,b])=>`<div class="score"><span>${a}</span><div class="t"><span style="width:${b}%"></span></div><span class="mono">${b}</span></div>`).join("");
+ const best=Object.entries(c.scores).sort((a,b)=>b[1]-a[1]);
+ $("#why").textContent=`Strongest: ${best[0][0].toLowerCase()}. Weakest: ${best.at(-1)[0].toLowerCase()} — ${best.at(-1)[0]==="Hook"?"try a question in the first 2 seconds":best.at(-1)[0]==="Pacing"?"trim the pause at 0:08":best.at(-1)[0]==="Trend fit"?"pair with a trending audio":best.at(-1)[0]==="Clarity"?"add a one-line context card":"lean on the reaction shot"}.`;
+ $("#styles").innerHTML=CSTY.map((s,i)=>`<div class="sty ${i===c.style?"on":""}" data-i="${i}" style="color:${s.f}" role="button" tabindex="0">${s.n.split(" ")[0]} <span style="color:${s.h}">${s.n.split(" ")[1]}</span></div>`).join("");
+ $$(".sty").forEach(e=>e.onclick=()=>{c.style=+e.dataset.i;render.studio()});
+ const acc=ACCTS.filter(a=>a.client===c.client);
+ $("#pubTo").innerHTML=acc.map(a=>`<label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--ink);font-size:12.5px;border:1px solid var(--line2);border-radius:8px;padding:4px 8px"><input type="checkbox" ${c.plats.includes(a.p)?"checked":""} data-p="${a.p}"> ${plat(a.p)} ${esc(a.h)}</label>`).join("");
+ $("#slotNote").textContent=c.status==="review"?`Next free slot: today 7:15 pm (audience peak), then staggered 2 h apart per account.`:c.status==="scheduled"?"Scheduled · edit and re-approve to change.":`Published · ${n(c.views)} views so far.`;
+ $("#approveBtn").disabled=c.status!=="review";$("#rejectBtn").disabled=c.status!=="review";
+};
+function statusBadge(s){return s==="published"?'<span class="badge b-ok"><i></i>Published</span>':s==="scheduled"?'<span class="badge b-info"><i></i>Scheduled</span>':s==="discarded"?'<span class="badge b-hot"><i></i>Discarded</span>':'<span class="badge b-warn"><i></i>Needs review</span>'}
+function drawPhone(){const c=cur,s=CSTY[c.style],w=c.hook.toUpperCase().split(" ").slice(0,6);
+ $("#phone").innerHTML=thumb(c,{noScore:1,noCap:1})+`<div class="hook">${esc(c.hook)}</div><div class="kara" id="kara" style="color:${s.f}">${w.map(x=>`<span>${esc(x)}</span>`).join("")}</div><div class="ui-r"><div><i></i>${k(c.views||1200)}</div><div><i></i>${k((c.views||1200)/40)}</div><div><i></i>Share</div></div><div class="pbar"><span id="pbar"></span></div>`;
+ ph=0;tickKara()}
+function tickKara(){const sp=$$("#kara span"),s=CSTY[cur.style];sp.forEach((e,i)=>{const on=i===ph%sp.length;e.classList.toggle("on",on);e.style.color=on?s.h:""});const pb=$("#pbar");if(pb)pb.style.width=((ph%sp.length+1)/sp.length*100)+"%"}
+$("#playBtn").onclick=()=>{playing=!playing;$("#playBtn").textContent=playing?"❚❚ Pause":"▶ Play";clearInterval(playT);if(playing)playT=setInterval(()=>{ph++;tickKara()},420)};
+$("#stPick").onchange=e=>{cur=CLIPS.find(c=>c.id==e.target.value);render.studio()};
+$("#stPrev").onclick=()=>{const i=CLIPS.indexOf(cur);cur=CLIPS[(i-1+CLIPS.length)%CLIPS.length];render.studio()};
+$("#stNext").onclick=()=>{const i=CLIPS.indexOf(cur);cur=CLIPS[(i+1)%CLIPS.length];render.studio()};
+$$("#ratio button").forEach(b=>b.onclick=()=>{$$("#ratio button").forEach(x=>x.classList.toggle("on",x===b));$("#phone").style.aspectRatio=b.dataset.r});
+$("#hookIn").oninput=e=>{cur.hook=e.target.value;$("#phone .hook").textContent=cur.hook};
+$("#capIn").oninput=e=>cur.caption=e.target.value;
+$("#regen").onclick=()=>{const alt=["Nobody tells you this about","The 30-second version of","I wish I knew this earlier:","Unpopular opinion:"];cur.caption=`${pick(alt)} ${cur.hook.toLowerCase()}. Follow for part 2 👇`;$("#capIn").value=cur.caption;toast("Caption rewritten · checked against the transcript")};
+$("#approveBtn").onclick=()=>{cur.status="scheduled";cur.plats=$$("#pubTo input:checked").map(i=>i.dataset.p);FEED.unshift(["info",`Scheduled “${cur.hook}” · today 7:15 pm`,"now"]);counts();toast("Approved · scheduled for <b>today 7:15 pm</b>");const nx=CLIPS.find(c=>c.status==="review");if(nx){cur=nx}render.studio()};
+$("#rejectBtn").onclick=()=>{cur.status="discarded";counts();toast("Discarded · the model learns from what you reject");const nx=CLIPS.find(c=>c.status==="review");if(nx)cur=nx;render.studio()};
+function transcript(c){const L={mm:["So the first thing people do when they get a salary hike is upgrade the phone.","And honestly that's fine, but here's what nobody tells you.","If your SIP isn't growing with your salary, you're actually going backwards.","Let me show you the maths, it's really simple.","Say you invest ten thousand a month and never increase it.","In fifteen years that's a decent number, but inflation eats half of it.","Now step it up ten percent every year — same person, double the money.","That's the whole trick. Nobody puts it on a hoarding, but it works."],
+ fr:["Okay, before we start, let's talk about why your back hurts.","Most of you sit eight, nine hours a day.","Your hips get tight and your lower back takes the load.","So here are three moves, two minutes each.","First, the hip flexor stretch — knee down, push forward gently.","Second, cat-cow, slow, breathe with it.","Third, the glute bridge. Squeeze at the top.","Do this daily for two weeks and tell me how you feel."],
+ da:["Patients ask me this every single day.","Is sugar really that bad? Short answer: it depends on how much.","The problem is not the sweet you eat at a wedding.","It's the hidden sugar in packaged juice, sauces, biscuits.","Read the label. If sugar is in the first three ingredients, put it back.","That one habit does more than any supplement.","And please, don't replace it with five artificial sweeteners either.","Balance, not fear. That's the message."],
+ fd:["We got rejected by forty investors. Forty.","And every single one said the same thing: the market's too small.","So we stopped pitching and started selling.","Three months later we had paying customers in eleven cities.","The forty-first investor didn't ask about market size.","He asked how we got customers without money.","That's when I realised traction is the only pitch deck.","If you're raising right now, go sell first."],
+ own:["He was earning forty lakhs at a big tech company.","Everyone told him he was crazy to quit.","But he'd been building on weekends for two years.","The app had fifty thousand users before he resigned.","That's the part nobody posts about.","He didn't jump. He built a bridge first.","And now it pays him more than the job did.","Build the bridge, then cross it."]}[c.client];
+ const a=1+c.id%3,b=a+3;return L.map((t,i)=>`<div><span class="ts">${String(Math.floor((c.start+i*7)/60)).padStart(2,"0")}:${String((c.start+i*7)%60).padStart(2,"0")}</span>${i>=a&&i<=b?`<mark>${esc(t)}</mark>`:esc(t)}</div>`).join("")}
+
+/* ---------------- review ---------------- */
+render.review=()=>{const rv=CLIPS.filter(c=>c.status==="review").sort((a,b)=>b.score-a.score);
+ $("#revClips").innerHTML=rv.length?rv.map(c=>`<div class="clip" onclick="openStudio(${c.id})">${thumb(c)}<div class="t">${esc(c.hook)}</div><div class="sub" style="font-size:11.5px">${esc(CL[c.client].name)}</div></div>`).join(""):'<div class="empty">All caught up. New clips appear here as projects finish.</div>'};
+$("#bulkApprove").onclick=()=>{const rv=CLIPS.filter(c=>c.status==="review"&&c.score>=80);rv.forEach(c=>c.status="scheduled");counts();toast(rv.length?`<b>${rv.length}</b> clips approved and spaced across the calendar`:"No clips scoring 80+ right now");render.review()};
+
+/* ---------------- calendar ---------------- */
+render.calendar=()=>{const days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],d0=21,times=["8 am","1 pm","6 pm","8 pm","10 pm"],best=[2,3];
+ let h=`<div class="h"></div>`+days.map((d,i)=>`<div class="h">${d}<b>${d0+i}</b></div>`).join("");
+ const pool=CLIPS.filter(c=>c.status!=="discarded"&&c.status!=="review");let pi=0;
+ times.forEach((t,ti)=>{h+=`<div class="tm">${t}</div>`;days.forEach((d,di)=>{let cell="";const cnt=best.includes(ti)?2:(R()<.5?1:0);for(let j=0;j<cnt;j++){const c=pool[(pi++)%pool.length];const done=di<1||(di===1&&ti<2);cell+=`<div class="post ${done?"done":""}" title="${esc(c.hook)}" onclick="openStudio(${c.id})">${plat(["ig","yt","tt"][(pi+di)%3])}${esc(c.hook)}</div>`}
+  h+=`<div class="cell ${best.includes(ti)?"best":""}">${cell}</div>`})});$("#cal").innerHTML=h};
+
+/* ---------------- accounts ---------------- */
+render.accounts=()=>{$("#tAcc").innerHTML=ACCTS.map((a,i)=>`<tr><td><div style="display:flex;gap:8px;align-items:center">${plat(a.p)}<b>${esc(a.h)}</b></div></td><td>${esc(CL[a.client].name)}</td><td class="mono">${k(a.f)}</td><td class="mono">${a.today} / 3</td><td class="mono">${k(a.avg)}</td><td>${a.health==="good"?'<span class="badge b-ok"><i></i>Healthy</span>':a.health==="watch"?'<span class="badge b-warn" title="Reach dropped 30% this week · posting pace lowered automatically"><i></i>Reach dip</span>':'<span class="badge b-info"><i></i>Warming up</span>'}</td><td><input type="checkbox" ${a.auto?"checked":""} aria-label="Auto-post for ${esc(a.h)}" onchange="ACCTS[${i}].auto=this.checked;toast(this.checked?'Auto-post on':'Auto-post paused · clips wait in calendar')"></td></tr>`).join("")};
+
+/* ---------------- analytics ---------------- */
+let anDays=30;
+render.analytics=()=>{const data=Array.from({length:anDays},(_,i)=>{const t=i/anDays;const b=(38000+52000*t+R()*16000)*(i%7>=5?1.25:1);return{ig:b*.5,yt:b*.32,tt:b*.18}});
+ const tot=data.reduce((a,d)=>a+d.ig+d.yt+d.tt,0);
+ $("#anKpis").innerHTML=[["Total views",k(tot),"▲ 34%"],["Avg watch-through","52%","▲ 4 pts"],["Followers gained",k(tot/310),"▲ 21%"],["Earned",inr(tot/1000*0.95*FX*0.45+97500*anDays/30),"clients + campaigns"]].map(([l,v,h])=>`<div class="p kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="h ${h.startsWith("▲")?"up":""}">${h}</div></div>`).join("");
+ drawArea("#anChart",data,["ig","yt","tt"],["#e1306c","#ff3b30","#25f4ee"],i=>(i%Math.ceil(anDays/6)===0?`D${i+1}`:""));
+ const ty=TYPES.map(t=>({t,v:Math.round(6000+R()*22000)})).sort((a,b)=>b.v-a.v),mx=ty[0].v;
+ $("#anTypes").innerHTML=ty.map(x=>`<div class="bar"><span>${x.t}</span><div class="t"><span style="width:${100*x.v/mx}%;background:var(--acc)"></span></div><span class="mono">${k(x.v)}</span></div>`).join("")+`<div class="note" style="margin-top:10px">Insight: “${ty[0].t}” clips under 35 s get ${Math.round(ty[0].v/ty.at(-1).v*10)/10}× the views of “${ty.at(-1).t}”. The clip finder now ranks them higher.</div>`;
+ $("#tClips").innerHTML=CLIPS.filter(c=>c.status==="published").sort((a,b)=>b.views-a.views).slice(0,12).map(c=>`<tr class="row" onclick="openStudio(${c.id})"><td style="width:46px"><div style="width:34px">${thumb(c,{noScore:1,noCap:1})}</div></td><td><b>${esc(c.hook)}</b><div class="sub" style="font-size:12px">${esc(CL[c.client].name)} · ${c.type}</div></td><td>${c.plats.map(plat).join(" ")}</td><td class="mono">${n(c.views)}</td><td class="mono">${c.wt}%</td><td class="mono">${n(c.shares)}</td><td class="mono">${c.client==="own"?inr(c.views/1000*0.95*FX):"retainer"}</td></tr>`).join("")};
+$$("#anRange button").forEach(b=>b.onclick=()=>{$$("#anRange button").forEach(x=>x.classList.toggle("on",x===b));anDays=+b.dataset.d;render.analytics()});
+
+/* ---------------- campaigns ---------------- */
+render.campaigns=()=>{const earned=CAMPS.reduce((a,c)=>a+c.views/1000*c.cpm*0.9,0),views=CAMPS.reduce((a,c)=>a+c.views,0);
+ $("#campKpis").innerHTML=[["Approved views",k(views),"this month"],["Earned",`$${n(earned)} · ${inr(earned*FX)}`,"after 10% platform fee"],["Avg pay per 1,000","$"+(earned/views*1000).toFixed(2),"half of campaigns pay $1 or less"]].map(([l,v,h])=>`<div class="p kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="h">${h}</div></div>`).join("");
+ $("#tCamp").innerHTML=CAMPS.map(c=>`<tr><td><b>${esc(c.name)}</b><div class="sub" style="font-size:12px">permission on file ✓</div></td><td class="mono">$${c.cpm.toFixed(2)} / 1K</td><td><div class="prog" style="width:120px;display:inline-block;vertical-align:middle"><span style="width:${100*c.left/c.budget}%"></span></div> <span class="mono" style="font-size:12px">$${n(c.left)}</span></td><td class="mono">${k(c.views)}</td><td class="mono">$${n(c.views/1000*c.cpm*0.9)}</td><td>${c.status==="Active"?'<span class="badge b-ok"><i></i>Active</span>':'<span class="badge b-hot"><i></i>Budget used</span>'}</td></tr>`).join("")};
+
+/* ---------------- clients ---------------- */
+render.clients=()=>{const paid=CLIENTS.filter(c=>c.fee),mrr=paid.reduce((a,c)=>a+c.fee,0);
+ $("#cliKpis").innerHTML=[["Monthly recurring revenue",inr(mrr),`${paid.length} clients`],["Clips delivered",n(paid.reduce((a,c)=>a+Math.round(c.quota*0.7),0)),"this month"],["Avg client views","+"+k(410000),"per month, per client"]].map(([l,v,h])=>`<div class="p kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="h">${h}</div></div>`).join("");
+ $("#tCli").innerHTML=paid.map((c,i)=>{const used=Math.round(c.quota*(0.55+i*0.1));return `<tr><td><div style="display:flex;gap:10px;align-items:center"><span style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,${c.color[0]},${c.color[1]})"></span><div><b>${esc(c.name)}</b><div class="sub" style="font-size:12px">${esc(c.kind)}</div></div></div></td><td><span class="badge b-acc">${c.plan}</span></td><td><div class="prog" style="width:110px;display:inline-block;vertical-align:middle"><span style="width:${100*used/c.quota}%"></span></div> <span class="mono" style="font-size:12px">${used}/${c.quota}</span></td><td class="mono">${k(250000+i*120000)}</td><td class="mono">${inr(c.fee)}</td><td>${i===1?'<span class="badge b-warn"><i></i>Due in 3 days</span>':'<span class="badge b-ok"><i></i>Paid</span>'}</td></tr>`}).join("")};
+
+/* ---------------- forecast ---------------- */
+const FP={slow:{fAcc:2,fCpa:8,fViews:300,fCpm:0.8,fFee:10,fGr:10,fCost:3000,fCli:0,fFee2:20000,fGoal:150000},base:{fAcc:2,fCpa:10,fViews:1000,fCpm:1,fFee:10,fGr:15,fCost:3000,fCli:2,fFee2:25000,fGoal:150000},good:{fAcc:4,fCpa:8,fViews:3000,fCpm:1.1,fFee:10,fGr:12,fCost:5000,fCli:4,fFee2:30000,fGoal:150000}};
+const vS=s=>Math.round(100*Math.pow(1000,s/100)/10)*10,sV=v=>100*Math.log(v/100)/Math.log(1000);
+function fset(p){for(const kk in p)$("#"+kk).value=kk==="fViews"?sV(p[kk]):p[kk];fcalc()}
+function fcalc(){const gv=id=>+$("#"+id).value,s={acc:gv("fAcc"),cpa:gv("fCpa"),views:vS(gv("fViews")),cpm:gv("fCpm"),fee:gv("fFee"),gr:gv("fGr"),cost:gv("fCost"),cli:gv("fCli"),fee2:gv("fFee2"),goal:gv("fGoal")};
+ const clips=s.acc*s.cpa,vd=clips*s.views,net=s.cpm*(1-s.fee/100),usd=vd/1000*net,gross=usd*FX,day=gross-s.cost/30,mon=gross*30-s.cost,cliM=s.cli*s.fee2;
+ $("#fAccV").textContent=s.acc;$("#fCpaV").textContent=`${s.cpa} (${clips}/day)`;$("#fViewsV").textContent=n(s.views);$("#fCpmV").textContent="$"+s.cpm.toFixed(2);$("#fFeeV").textContent=s.fee+"%";$("#fGrV").textContent=s.gr+"%";$("#fCostV").textContent=inr(s.cost);$("#fCliV").textContent=s.cli;$("#fFee2V").textContent=inr(s.fee2);$("#fGoalV").textContent=inr(s.goal);
+ $("#fDay").textContent=inr(day);$("#fDayH").textContent=`${n(vd)} views/day`;$("#fMon").textContent=inr(mon);$("#fCliM").textContent=inr(cliM);$("#fCliH").textContent=`${s.cli} × ${inr(s.fee2)}`;
+ const months=[];let hit=null;for(let m=0;m<12;m++){const v=gross*30*Math.pow(1+s.gr/100,m)-s.cost;months.push(v);if(hit===null&&v+cliM>=s.goal)hit=m+1}
+ $("#fHit").textContent=hit?`Month ${hit}`:"> 12 mo";$("#fHitH").textContent="clipping + clients combined";
+ $("#fMath").innerHTML=`${s.acc} × ${s.cpa} = <b>${clips} clips/day</b><br>× ${n(s.views)} = <b>${n(vd)} views/day</b><br>$${s.cpm.toFixed(2)} − ${s.fee}% = <b>$${net.toFixed(3)}/1K</b><br>= <b>$${usd.toFixed(2)}/day</b> × ₹${FX}<br>− costs = <b style="color:var(--acc2)">${inr(day)}/day</b>`;
+ const vNeed=(s.goal+s.cost)/FX/net*1000,cNeed=Math.ceil(s.goal/s.fee2);
+ $("#fNeed").innerHTML=`<b style="color:var(--ink)">${inr(s.goal)}</b> a month needs about <b style="color:var(--ink)">${(vNeed/1e6).toFixed(1)} million</b> approved views (${n(vNeed/30)} a day) from clipping alone,<br><br>or <b style="color:var(--ink)">${cNeed} clients</b> at ${inr(s.fee2)} each.<br><br><span class="dim">Clients are steadier: campaign budgets run out and views swing month to month.</span>`;
+ const W=680,H=240,L=58,Rr=8,T=10,B=26,mx=Math.max(s.goal,...months.map(v=>v+cliM),1)*1.12,cw=(W-L-Rr)/12,bw=cw*.6,y=v=>T+(H-T-B)*(1-Math.max(0,v)/mx);
+ let g="";for(let i=0;i<=4;i++){const v=mx*i/4;g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="#222228"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" fill="#71717a" font-size="10">${inr(v)}</text>`}
+ months.forEach((v,i)=>{const x=L+cw*i+(cw-bw)/2,vv=Math.max(0,v);g+=`<rect x="${x}" y="${y(vv)}" width="${bw}" height="${H-B-y(vv)}" fill="#8b5cf6" rx="2"><title>Month ${i+1}: clipping ${inr(v)}</title></rect><rect x="${x}" y="${y(vv+cliM)}" width="${bw}" height="${y(vv)-y(vv+cliM)}" fill="#38bdf8" rx="2"><title>Clients ${inr(cliM)}</title></rect><text x="${x+bw/2}" y="${H-8}" text-anchor="middle" fill="#71717a" font-size="10">M${i+1}</text>`});
+ g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(s.goal)}" y2="${y(s.goal)}" stroke="#22c55e" stroke-dasharray="5 4" stroke-width="1.5"/>`;$("#fChart").innerHTML=g}
+$$("#v-forecast input").forEach(i=>i.oninput=()=>{$$("#fcPre button").forEach(b=>b.classList.remove("on"));fcalc()});
+$$("#fcPre button").forEach(b=>b.onclick=()=>{$$("#fcPre button").forEach(x=>x.classList.toggle("on",x===b));fset(FP[b.dataset.p])});
+render.forecast=()=>{};fset(FP.base);
+
+/* ---------------- workflow ---------------- */
+const NODES=[
+ {id:"up",x:20,y:150,t:"Upload / link",s:"Drive · YouTube · S3",tool:"Trigger",d:"A new long video arrives from an upload, a YouTube link or a watched folder. The permission checkbox is stored with the project.",io:'{ "source": "youtube.com/…/ep-47", "client": "Money Mile", "permission": true }'},
+ {id:"tr",x:200,y:150,t:"Transcribe",s:"Whisper · word timestamps",tool:"Speech-to-text",d:"Whisper turns speech into text with a timestamp for every word, plus speaker labels. Hinglish works.",io:'[{ "w": "SIP", "start": 312.4, "end": 312.7, "spk": "A" }, …]'},
+ {id:"fm",x:380,y:150,t:"Find moments",s:"Claude · structured output",tool:"LLM",d:"Claude reads the whole transcript and returns the best self-contained moments as JSON: start, end, hook line, type, and a score per signal (hook, pacing, emotion, trend fit, clarity).",io:'{ "start": 318.2, "end": 352.9, "hook": "Why your SIP isn\u2019t making you rich", "type": "Myth-bust", "scores": { "hook": 88, … } }'},
+ {id:"rk",x:560,y:150,t:"Rank & dedupe",s:"Code",tool:"Python",d:"Merges overlapping picks, drops near-duplicates of clips already posted, and keeps the top N by weighted score. Past performance per clip type adjusts the weights.",io:"8 of 23 candidates kept"},
+ {id:"rf",x:740,y:60,t:"Reframe 9:16",s:"Face tracking · ffmpeg",tool:"Video",d:"Detects the active speaker's face and crops a 9:16 window that follows them; cuts silences and filler words.",io:"ffmpeg -ss 318.2 -to 352.9 -vf crop=… out.mp4"},
+ {id:"cp",x:740,y:240,t:"Captions & copy",s:"Animated words · LLM copy",tool:"Render + LLM",d:"Burns in word-by-word captions in the client's brand style; writes the on-screen hook, caption and hashtags, then checks every line against the transcript so nothing is misquoted.",io:'{ "hook": "…", "caption": "…", "tags": ["personalfinance", …] }'},
+ {id:"rv",x:920,y:150,t:"Human review",s:"Approve · edit · discard",tool:"Wait for approval",d:"Clips wait in the review queue. Nothing posts without a person approving it. Discards are logged to improve ranking.",io:"status: review → scheduled"},
+ {id:"sc",x:1100,y:60,t:"Scheduler",s:"Best times · pace caps",tool:"Queue",d:"Picks audience peak slots per account, max 3 posts a day, staggers the same clip across platforms so it never posts everywhere at once.",io:"IG 19:15 · YT 21:30 · TT tomorrow 08:00"},
+ {id:"pb",x:1100,y:240,t:"Publish & track",s:"Official APIs · analytics",tool:"Instagram · YouTube · TikTok APIs",d:"Posts through each platform's official API, then polls views, watch-through and shares every hour. Results feed back into ranking and the earnings dashboard.",io:'{ "views": 9412, "watch_through": 0.54, "shares": 61 }'}];
+const EDGES=[["up","tr"],["tr","fm"],["fm","rk"],["rk","rf"],["rk","cp"],["rf","rv"],["cp","rv"],["rv","sc"],["sc","pb"],["pb","rk"]];
+const NW=168,NH=64,ND=Object.fromEntries(NODES.map(x=>[x.id,x]));
+function drawWf(active=[],done=[]){let g="";
+ EDGES.forEach(([a,b])=>{const A=ND[a],B=ND[b];let d;if(a==="pb"&&b==="rk"){d=`M${A.x+NW/2} ${A.y+NH} C ${A.x+NW/2} 370, ${B.x+NW/2} 370, ${B.x+NW/2} ${B.y+NH}`}else{const x1=A.x+NW,y1=A.y+NH/2,x2=B.x,y2=B.y+NH/2;d=`M${x1} ${y1} C ${x1+40} ${y1}, ${x2-40} ${y2}, ${x2} ${y2}`}
+  g+=`<path class="edge ${active.includes(b)&&done.includes(a)?"act":""}" d="${d}" ${a==="pb"?'stroke-dasharray="4 5"':""}/>`});
+ NODES.forEach(x=>{g+=`<g class="node ${active.includes(x.id)?"act":done.includes(x.id)?"ok":""}" data-id="${x.id}" style="cursor:pointer" transform="translate(${x.x},${x.y})"><rect width="${NW}" height="${NH}" rx="10"/><text x="14" y="26" fill="#fafafa" font-size="13" style="font-family:Geist,Inter,system-ui,sans-serif" font-weight="600">${esc(x.t)}</text><text x="14" y="45" fill="#a1a1aa" font-size="10" style="font-family:Geist,Inter,system-ui,sans-serif">${esc(x.s)}</text>${done.includes(x.id)?`<text x="${NW-14}" y="26" text-anchor="end" fill="#22c55e" font-size="13">✓</text>`:""}</g>`});
+ g+=`<text x="640" y="372" text-anchor="middle" fill="#71717a" font-size="10.5">performance feeds back into ranking</text>`;
+ $("#wf").innerHTML=g;$$("#wf .node").forEach(e=>e.onclick=()=>showNode(e.dataset.id))}
+function showNode(i){const x=ND[i];$("#wfT").textContent=x.t;$("#wfTool").textContent=x.tool;$("#wfD").textContent=x.d;$("#wfIO").style.display="block";$("#wfIO").textContent=x.io}
+$("#runWf").onclick=async()=>{const order=[["up"],["tr"],["fm"],["rk"],["rf","cp"],["rv"],["sc"],["pb"]];const done=[];$("#runWf").disabled=true;
+ for(const step of order){drawWf(step,done);showNode(step[0]);await new Promise(r=>setTimeout(r,1000));done.push(...step)}drawWf([],done);$("#runWf").disabled=false;toast("Sample video → 8 clips scheduled across 3 platforms")};
+render.arch=()=>drawWf();
+
+counts();render.overview();
+</script>
+</body>
+</html>
