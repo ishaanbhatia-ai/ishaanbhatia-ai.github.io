@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Critiq AI evaluator console</title>
+<meta name="claude:search" content="A sleek dark admin console for Critiq, a generic AI evaluator for creative work such as artwork, animation and storyboards. Admins switch between overview, class gradebooks, subject rubrics with different grading scales, a submissions gallery of student artwork, an AI evaluator that generates a feedback report, a faculty approval queue and an animated architecture flow. Approving a report updates grades, metrics and the activity feed live.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#09090b;--side:#0c0c0f;--panel:#111114;--panel2:#16161a;--line:#222228;--line2:#2e2e35;--ink:#fafafa;--mute:#a1a1aa;--dim:#71717a;--acc:#ff5a1f;--ok:#22c55e;--warn:#f5a524;--bad:#f43f5e;--info:#60a5fa;--vio:#a78bfa}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 Geist,Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+h2{font-size:14.5px}
+.mono{font-family:"Geist Mono",ui-monospace,monospace}
+button,select,input,textarea{font:500 13.5px Geist,sans-serif;color:var(--ink)}
+button{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;min-height:34px;padding:0 12px;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{border-color:#44444c;background:#1c1c21}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.primary{background:var(--ink);color:#09090b;border-color:var(--ink)}.primary:hover{background:#e4e4e7;border-color:#e4e4e7}
+.accent{background:var(--acc);border-color:var(--acc);color:#fff}.accent:hover{background:#ff6d38;border-color:#ff6d38}
+select,input[type=search],textarea{background:var(--panel2);border:1px solid var(--line2);border-radius:8px;min-height:34px;padding:0 10px}
+textarea{padding:8px 10px;width:100%;min-height:64px;resize:vertical;font-size:16px}
+input[type=search]{font-size:16px}
+.p{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.sub{color:var(--mute);font-size:12.5px}
+.badge{display:inline-flex;align-items:center;gap:6px;font:500 11.5px Geist,system-ui,sans-serif;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--mute);white-space:nowrap}
+.badge i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.b-ok{color:var(--ok);border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.08)}
+.b-warn{color:var(--warn);border-color:rgba(245,165,36,.3);background:rgba(245,165,36,.08)}
+.b-bad{color:var(--bad);border-color:rgba(244,63,94,.3);background:rgba(244,63,94,.08)}
+.b-info{color:var(--info);border-color:rgba(96,165,250,.3);background:rgba(96,165,250,.08)}
+.b-acc{color:#ff8a5c;border-color:rgba(255,90,31,.35);background:rgba(255,90,31,.08)}
+.b-vio{color:var(--vio);border-color:rgba(167,139,250,.3);background:rgba(167,139,250,.08)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}
+@media(max-width:1100px){.c8,.c7,.c6,.c5,.c4{grid-column:span 12}}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-weight:500;color:var(--dim);font-size:12px;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:static!important;height:auto!important;border-right:0!important;border-bottom:1px solid var(--line)}.nav{flex-direction:row!important;overflow-x:auto}.nav a{white-space:nowrap}.side .me{display:none}}
+.side{position:sticky;top:0;height:100vh;background:var(--side);border-right:1px solid var(--line);padding:14px 12px;display:flex;flex-direction:column;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;padding:4px 6px}
+.logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#ff9a6a,#ff5a1f 55%,#c2410c);box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 4px 18px rgba(255,90,31,.35);display:grid;place-items:center;flex:none}
+.logo b{width:10px;height:10px;border-radius:50%;border:2px solid #fff}
+.brand small{display:block;color:var(--dim);font-weight:500;font-size:11.5px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--mute);text-decoration:none;font-weight:500}
+.nav a:hover{background:#15151a;color:var(--ink)}
+.nav a[aria-current=page]{background:#18181d;color:var(--ink);box-shadow:0 0 0 1px var(--line2) inset}
+.nav svg{width:16px;height:16px;flex:none}
+.nav .cnt{margin-left:auto;font:500 11px "Geist Mono",ui-monospace,monospace;background:var(--acc);color:#fff;border-radius:999px;padding:0 6px;min-width:18px;text-align:center}
+.side .lab{font-size:11px;color:var(--dim);padding:0 10px;margin-top:4px}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px}
+.me .av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#3f3f46,#27272a);display:grid;place-items:center;font-weight:600;font-size:12px}
+.main{min-width:0}
+.top{position:sticky;top:0;z-index:5;background:rgba(9,9,11,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.top .ttl{font-weight:600;margin-right:auto;display:flex;align-items:center;gap:10px}
+.top label{font-size:12px;color:var(--dim);display:flex;align-items:center;gap:6px}
+.content{padding:20px;max-width:1360px}
+.hero{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.hero h1{font-size:clamp(24px,2.6vw,32px);letter-spacing:-.03em}
+.hero h1 span{background:linear-gradient(90deg,#ffb08a,var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:4px 0 0;color:var(--mute)}
+.toast{position:fixed;right:20px;bottom:20px;z-index:50;background:#18181d;border:1px solid var(--line2);border-radius:10px;padding:12px 14px;box-shadow:0 20px 50px rgba(0,0,0,.5);transform:translateY(120%);opacity:0;transition:.35s cubic-bezier(.2,.8,.2,1);max-width:360px}
+.toast.on{transform:none;opacity:1}
+</style>
+<div class="app">
+<aside class="side">
+  <div class="brand"><span class="logo"><b></b></span><div>Critiq<small>AI feedback for creative work · demo</small></div></div>
+  <nav class="nav" id="nav" aria-label="Views"></nav>
+  <div class="me"><span class="av">AA</span><div><div style="font-weight:500">Academic admin</div><div class="sub">Mumbai region · sample</div></div></div>
+</aside>
+<div class="main">
+  <div class="top">
+    <div class="ttl" id="ttl">Overview</div>
+    <label>Programme <select id="fBrand"><option value="all">All programmes</option><option>Animation</option><option>Design &amp; VFX</option></select></label>
+    <label>Batch <select id="fBatch"></select></label>
+    <label>Subject <select id="fSubj"></select></label>
+    <input type="search" id="fq" placeholder="Search student" aria-label="Search student" style="width:170px">
+  </div>
+  <div class="content" id="view"></div>
+</div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;margin-bottom:12px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{padding:14px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.kpi .k{color:var(--mute);font-size:12.5px}
+.kpi .v{font:500 28px/1.1 Geist,system-ui,sans-serif;letter-spacing:-.03em;margin:6px 0 2px;display:flex;align-items:baseline;gap:8px}
+.kpi .v small{font-size:12px;font-weight:500;letter-spacing:0}
+.kpi svg{width:100%;height:26px;display:block;margin-top:6px}
+.kpi.bump .v{animation:bump .9s ease-out}
+@keyframes bump{0%{color:#ff8a5c;transform:translateY(-3px)}100%{color:inherit;transform:none}}
+.lv{animation:pl 1.4s infinite}
+
+.bars .row{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:6px 10px;align-items:center;padding:8px 0}
+.bars .pc{font:500 12.5px "Geist Mono",ui-monospace,monospace;text-align:right}
+.trk{grid-column:1/-1;height:6px;border-radius:99px;background:#1c1c21;position:relative}
+.trk i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff8a4c,var(--acc));transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.trk i.lo{background:linear-gradient(90deg,#fb7185,var(--bad))}
+.trk::after{content:"";position:absolute;left:80%;top:-4px;bottom:-4px;width:1px;background:var(--dim)}
+svg.trend{width:100%;height:210px;display:block}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:start}
+.feed li:last-child{border-bottom:0}
+.feed .dot{width:8px;height:8px;border-radius:50%;margin-top:6px}
+.feed li.new{animation:flash 1.6s ease-out}
+@keyframes flash{0%{background:rgba(255,90,31,.15)}100%{background:transparent}}
+.thumb{width:40px;height:40px;border-radius:8px;object-fit:cover;border:1px solid var(--line2);display:block}
+.who{display:flex;align-items:center;gap:10px}
+.rowbtn{cursor:pointer}.rowbtn:hover{background:rgba(255,255,255,.025)}
+</style>
+
+<style>
+.batches{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:12px}
+.bc{text-align:left;padding:14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:block;width:100%;min-height:0}
+.bc[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.bc .id{font:500 12px "Geist Mono",ui-monospace,monospace;color:var(--dim)}
+.bc .nm{font-size:15px;font-weight:600;margin:4px 0 8px}
+.bc .st{display:flex;gap:14px;font-size:12px;color:var(--mute)}
+.bc .st b{display:block;color:var(--ink);font:500 16px Geist,system-ui,sans-serif}
+.gb td,.gb th{text-align:center}.gb td:first-child,.gb th:first-child{text-align:left}
+.cell{display:inline-flex;flex-direction:column;align-items:center;gap:2px;min-width:92px;padding:6px 8px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);cursor:pointer}
+.cell:hover{border-color:#52525b}
+.cell b{font:500 14px Geist,system-ui,sans-serif}
+.cell small{font-size:10.5px;color:var(--dim)}
+.cell.rel{border-color:rgba(34,197,94,.3)}.cell.dr{border-color:rgba(255,90,31,.45);background:rgba(255,90,31,.06)}.cell.nw{border-style:dashed}.cell.ret{border-color:rgba(96,165,250,.4)}
+.cell.flash{animation:flash 2s ease-out}
+</style>
+
+<style>
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button[aria-pressed=true]{background:#1f1f25;border-color:#52525b}
+.scale{display:flex;gap:6px;flex-wrap:wrap}
+.scale span{font:500 12px "Geist Mono",ui-monospace,monospace;padding:6px 10px;border-radius:8px;background:var(--panel2);border:1px solid var(--line2)}
+.crow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 70px auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+@media(max-width:700px){.crow{grid-template-columns:1fr 1fr}}
+.crow:last-child{border-bottom:0}
+.wbar{height:6px;border-radius:99px;background:#1c1c21}.wbar i{display:block;height:100%;border-radius:99px;background:var(--vio)}
+.sw{position:relative;width:40px;height:22px;border-radius:99px;background:#27272a;border:1px solid var(--line2);padding:0;min-height:22px}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#a1a1aa;transition:.2s}
+.sw[aria-checked=true]{background:rgba(34,197,94,.3);border-color:rgba(34,197,94,.5)}.sw[aria-checked=true]::after{left:20px;background:var(--ok)}
+</style>
+
+<style>
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left;padding:0;display:block;width:100%;min-height:0;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-2px);border-color:#44444c}
+.card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.card .b{padding:10px 12px}
+.card .t{display:flex;justify-content:space-between;gap:6px;align-items:center}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chips button{min-height:30px;font-size:12.5px;padding:0 10px;color:var(--mute)}
+.chips button[aria-pressed=true]{color:var(--ink);background:#1f1f25;border-color:#52525b}
+</style>
+
+<style>
+.ev{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px}
+@media(max-width:1100px){.ev{grid-template-columns:1fr}}
+.viewer{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#000}
+.viewer img{width:100%;display:block;aspect-ratio:1/1;object-fit:cover}
+.viewer .scan{position:absolute;left:0;right:0;height:30%;background:linear-gradient(180deg,transparent,rgba(255,90,31,.25),transparent);top:-30%;pointer-events:none;opacity:0}
+.viewer.scanning .scan{opacity:1;animation:scan 1.3s linear infinite}
+@keyframes scan{to{top:100%}}
+.viewer .hl{position:absolute;border:1.5px dashed var(--acc);border-radius:6px;pointer-events:none;opacity:0;transition:opacity .4s}
+.viewer .hl span{position:absolute;top:-20px;left:-1px;font:500 10.5px "Geist Mono",ui-monospace,monospace;background:var(--acc);color:#fff;padding:1px 6px;border-radius:4px;white-space:nowrap}
+.viewer.done .hl{opacity:1}
+.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.meta div{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.meta small{display:block;color:var(--dim);font-size:11.5px}
+.stepper{display:flex;gap:0;margin-bottom:14px;overflow-x:auto}
+.stp{flex:1;min-width:92px;position:relative;padding-top:20px;font-size:11.5px;color:var(--dim);text-align:center}
+.stp::before{content:"";position:absolute;top:6px;left:0;right:0;height:2px;background:var(--line2)}
+.stp::after{content:"";position:absolute;top:1px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--panel);border:2px solid var(--line2)}
+.stp.done{color:var(--mute)}.stp.done::before{background:var(--acc)}.stp.done::after{background:var(--acc);border-color:var(--acc)}
+.stp.cur{color:var(--ink)}.stp.cur::after{border-color:var(--acc);box-shadow:0 0 0 4px rgba(255,90,31,.2);animation:pl 1.2s infinite}
+@keyframes pl{50%{box-shadow:0 0 0 7px rgba(255,90,31,0)}}
+.runs{display:grid;gap:8px;margin:10px 0}
+.run{display:grid;grid-template-columns:70px minmax(0,1fr) 60px;gap:10px;align-items:center;font:500 12px "Geist Mono",ui-monospace,monospace;color:var(--mute)}
+.run .tk{height:6px;border-radius:99px;background:#1c1c21;overflow:hidden}.run .tk i{display:block;height:100%;width:0;background:var(--acc);transition:width .6s linear}
+.rep{border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+.rep .hd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px;background:linear-gradient(135deg,rgba(255,90,31,.12),transparent 60%);border-bottom:1px solid var(--line)}
+.ring{width:84px;height:84px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:600 18px Geist,system-ui,sans-serif;text-align:center;line-height:1.05}
+.ring b small{display:block;font:500 10px "Geist Mono",ui-monospace,monospace;color:var(--dim)}
+.rep .sec{padding:14px 16px;border-bottom:1px solid var(--line)}
+.rep .sec:last-child{border-bottom:0}
+.rep .sec h3{font-size:12px;color:var(--dim);font-weight:500;margin-bottom:8px}
+.cr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.cr:first-of-type{border-top:0;padding-top:0}
+.cr .nm{font-weight:500;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cr .evd{grid-column:1/-1;color:var(--mute);font-size:12.5px}
+.sc{display:flex;gap:3px}
+.sc button{width:28px;min-height:28px;padding:0;font:500 12px "Geist Mono",ui-monospace,monospace;border-radius:6px;color:var(--mute)}
+.sc button.on{background:var(--ink);color:#09090b;border-color:var(--ink)}
+.sc button.ai:not(.on){border-color:rgba(255,90,31,.65);color:#ff8a5c}
+.sc[aria-disabled=true] button{pointer-events:none;opacity:.8}
+.tips{margin:0;padding-left:18px;color:var(--mute)}.tips li{margin:4px 0}
+.changes{border:1px solid rgba(34,197,94,.35);background:rgba(34,197,94,.05);border-radius:12px;padding:14px;margin-top:12px;animation:flash2 1.2s ease-out}
+@keyframes flash2{0%{box-shadow:0 0 0 6px rgba(34,197,94,.25)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.chg{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;padding:6px 0;font-size:13px}
+.chg i{color:var(--ok);font-style:normal}
+.notif{margin-top:10px;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;background:var(--panel2);font-size:13px}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+</style>
+
+<style>
+.stage{overflow-x:auto;border-radius:10px;border:1px solid var(--line);background-color:#0b0b0e;background-image:radial-gradient(#26262c 1px,transparent 1px);background-size:18px 18px}
+svg#arch{width:100%;min-width:640px;height:auto;display:block}
+.node rect{fill:#131317;stroke:#2c2c33;transition:fill .3s,stroke .3s}
+.node text{fill:var(--ink);font:500 14px Geist,sans-serif}
+.node .s2{font:400 11.5px "Geist Mono",monospace;fill:var(--dim)}
+.node .ic{fill:#2c2c33;transition:fill .3s}
+.node.act rect{fill:#1a120e;stroke:var(--acc)}.node.act .ic{fill:var(--acc)}
+.node.lowc.act rect{fill:#1a0e12;stroke:var(--bad)}.node.lowc.act .ic{fill:var(--bad)}
+#wire{fill:none;stroke:#26262c;stroke-width:2;stroke-dasharray:4 6}
+#trail{fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{padding:9px 12px;border-radius:10px;margin-bottom:4px;font-size:12.5px;color:var(--dim);border:1px solid transparent;counter-increment:s}
+.steps li b{color:var(--mute);display:block;font-size:13.5px;font-weight:500}
+.steps li b::before{content:counter(s,decimal-leading-zero) "  ";font:500 11px "Geist Mono",ui-monospace,monospace;color:var(--dim)}
+.steps li.act{background:#141418;border-color:var(--line2);color:var(--mute)}.steps li.act b{color:var(--ink)}.steps li.act b::before{color:var(--acc)}
+</style>
+
+<style>
+.node rect{fill:#131317;stroke:#2c2c33;stroke-width:1.2;transition:fill .3s,stroke .3s}
+.node rect.sh{fill:#101013;stroke:#26262c}
+.node .t1{fill:var(--ink);font-size:13px}
+.node .s2{font:400 11px "Geist Mono",ui-monospace,monospace;fill:var(--dim)}
+.node.term circle{fill:#18181d;stroke:#3f3f46}
+.node.done rect,.node.done circle{stroke:#5a3a2e}
+.node.act rect,.node.act circle{fill:#1d130e;stroke:var(--acc);stroke-width:2}
+.node.lowc.act rect{fill:#1d0e13;stroke:var(--bad)}
+.node.hitl rect{stroke-dasharray:5 4}.node.hitl.act rect{fill:#150f22;stroke:var(--vio)}
+.edge{stroke:#2e2e35;stroke-width:1.5}.edge.low{stroke:rgba(244,63,94,.45)}.edge.high{stroke:rgba(255,90,31,.45)}
+.elab{font:500 10.5px "Geist Mono",monospace;fill:var(--dim)}.elab.low{fill:var(--bad)}.elab.high{fill:#ff8a5c}
+#trail{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.slog{list-style:none;margin:0;padding:0;max-height:430px;overflow:auto;font-size:12.5px}
+.slog li{padding:8px 10px;border-left:2px solid var(--acc);background:#131317;border-radius:0 8px 8px 0;margin-bottom:6px;animation:flash 1s ease-out}
+.slog b{display:block;font-size:11.5px;color:#ff8a5c;margin-bottom:2px}.slog span{color:var(--mute)}
+.layers{display:grid;gap:10px}
+.lay{display:grid;grid-template-columns:180px minmax(0,1fr);gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);position:relative;animation:up .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*.08s)}
+@media(max-width:700px){.lay{grid-template-columns:1fr}}
+.lay .ln{font-weight:600}.lay .li{display:flex;flex-wrap:wrap;gap:6px}.lay .li span{font:500 12.5px Geist,system-ui,sans-serif;padding:5px 10px;border-radius:8px;border:1px solid var(--line2);background:#101013}
+.lay:not(:last-child)::after{content:"";position:absolute;left:30px;bottom:-11px;width:2px;height:10px;background:linear-gradient(var(--acc),transparent)}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.code{margin:0;padding:14px;border-radius:10px;background:#0b0b0e;border:1px solid var(--line);font:12.5px/1.55 "Geist Mono",ui-monospace,monospace;color:#d4d4d8;overflow-x:auto;white-space:pre}
+.evm{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.evm div{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.evm small{display:block;color:var(--mute);font-size:12px}.evm b{display:block;font:600 26px Geist,system-ui,sans-serif;letter-spacing:-.03em;margin:4px 0}
+</style>
+<style>
+.nnbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line);background:#111114}
+.nnwrap{overflow:auto;max-height:600px;background-color:#18181b;background-image:radial-gradient(#2a2a30 1px,transparent 1px);background-size:20px 20px}
+.nncv{position:relative;width:1900px;height:480px}
+#nnsvg{position:absolute;inset:0;pointer-events:none}
+.nedge{fill:none;stroke:#55555e;stroke-width:2}.nedge.sub{stroke-dasharray:5 5;stroke:#6b6b75}.nedge.ok{stroke:#22c55e}
+.nlab{font:500 11px Geist,system-ui,sans-serif;fill:#a1a1aa}.nlab textPath{dominant-baseline:text-after-edge}
+.ndot{fill:#22c55e;filter:drop-shadow(0 0 6px #22c55e)}
+.nn{position:absolute;width:84px;height:84px;padding:0;border-radius:14px;background:#2a2a30;border:2px solid #3f3f46;display:grid;place-items:center;cursor:grab;touch-action:none;transition:border-color .2s,box-shadow .2s}
+.nn:hover{border-color:#71717a}.nn.sel{border-color:#ff6d5a;box-shadow:0 0 0 3px rgba(255,109,90,.25)}
+.nn.trig{border-radius:40px 14px 14px 40px}
+.nn.subn{width:84px;height:84px;border-radius:50%}
+.nn.big{width:150px;height:110px;border-radius:14px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:12px;gap:2px;text-align:left}
+.nn .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--nc) 22%,transparent);color:var(--nc);font:700 16px Geist,system-ui,sans-serif}
+.nn.big .ic{width:30px;height:30px;font-size:15px;margin-bottom:2px}
+.nn .bt{font-weight:600;font-size:13.5px;color:var(--ink)}.nn .bs{font-size:11.5px;color:var(--mute)}
+.nn .pins{position:absolute;left:0;right:0;bottom:-20px;display:flex;justify-content:space-around;font:500 10px Geist,system-ui,sans-serif;color:#a1a1aa}
+.nn .lb{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);width:130px;text-align:center;font-size:11.5px;color:var(--mute);line-height:1.3;pointer-events:none}
+.nn .lb b{display:block;color:var(--ink);font-weight:600;font-size:12.5px}
+.nn .ck{position:absolute;right:-8px;top:-8px;width:20px;height:20px;border-radius:50%;background:#22c55e;color:#fff;font-size:12px;display:none;place-items:center}
+.nn.done{border-color:#22c55e}.nn.done .ck{display:grid}
+.nn.run{border-color:#ff6d5a;animation:nr 0.8s linear infinite}
+@keyframes nr{50%{box-shadow:0 0 0 6px rgba(255,109,90,.18)}}
+.nn .items{position:absolute;right:-56px;top:50%;transform:translateY(-50%);font:500 10.5px Geist,system-ui,sans-serif;color:#22c55e;pointer-events:none}
+.nn.subn .items,.nn.big .items{display:none}
+.pic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--nc) 22%,transparent);color:var(--nc);font:700 15px Geist,system-ui,sans-serif}
+</style>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const pick=a=>a[Math.floor(rnd()*a.length)];
+
+/* ---------- sample data ---------- */
+const SUBJ={
+ concept:{name:'2D Concept Art',scale:'rubric',scaleName:'1–5 rubric',bands:['5 Exceptional','4 Strong','3 Competent','2 Developing','1 Beginning'],art:['art/character.jpg','art/environment.jpg'],
+  crit:[['Brief compliance',20],['Silhouette & readability',20],['Colour & value',20],['Shape language',20],['Character appeal',20]],
+  ev:['Three creatures delivered as asked; turnaround views are not included.','Each creature reads as a clear shape even at thumbnail size.','Limited purple–orange–pink palette is consistent across the sheet.','Rounded, bubbly forms are used consistently; spikes are saved for accents.','Expressive eyes and props give each creature a distinct personality.'],
+  first:'A playful, cohesive creature sheet with a strong, consistent palette.',tips:['Add front and side turnarounds for the creature you want to develop.','Vary silhouettes more: two of the three share a similar round mass.'],box:[2,30,36,40]},
+ model3d:{name:'3D Modelling & Lookdev',scale:'pct',scaleName:'Percentage',bands:['85–100 Excellent','70–84 Good','55–69 Satisfactory','40–54 Weak','<40 Fail'],art:['art/render_3d.jpg'],
+  crit:[['Topology',30],['Form & proportion',25],['Materials & lighting',25],['Presentation',20]],
+  ev:['Smooth surfaces with clean silhouettes; a wireframe is needed to confirm edge flow.','Oversized eyes and small legs are consistent with a stylised toy.','Soft studio lighting with a believable contact shadow under the feet.','Centred hero shot on a seamless backdrop; no turntable or close-ups yet.'],
+  first:'A charming stylised character with clean materials and soft studio lighting.',tips:['Attach a wireframe pass so topology can be assessed.','Add a grey-shaded turntable to show form without materials.'],box:[34,16,36,22]},
+ anim:{name:'Stop-motion Modelmaking',scale:'pmd',scaleName:'Pass / Merit / Distinction',bands:['≥80 Distinction','≥65 Merit','≥50 Pass','<50 Refer'],art:['art/animation.jpg'],
+  crit:[['Form & silhouette',30],['Surface detail',25],['Paint & colour',25],['Set dressing',20]],
+  ev:['Strong, readable cap-and-stem silhouette with a clear doorway focal point.','Hand-sculpted bark and moss texture adds tactile detail.','Saturated red cap with white spots; paint edges are slightly rough near the base.','A small companion mushroom adds scale; the base could carry more story detail.'],
+  first:'A characterful, well-sculpted miniature set piece with strong colour.',tips:['Clean up paint edges where the cap meets the yellow rim.','Add one storytelling prop by the door to hint at who lives here.'],box:[74,72,16,14]},
+ vfx:{name:'VFX Compositing',scale:'letter',scaleName:'Letter grade A–E',bands:['A ≥85','B ≥70','C ≥55','D ≥40','E <40'],art:['art/vfx_city.jpg'],
+  crit:[['Integration',30],['Colour match',25],['Edges & mattes',25],['Atmosphere',20]],
+  ev:['Light sources sit convincingly in depth along the street.','Blue–magenta grade is consistent across signs, road and sky.','Neon glows bloom cleanly with no visible matte lines.','Wet-road reflections add depth; atmospheric haze could be stronger.'],
+  first:'Moody night scene with convincing light, reflections and colour grade.',tips:['Add interactive light from signs onto nearby walls.','Vary rain streak length by depth for parallax.'],box:[56,4,12,12]},
+ story:{name:'Drawing & Sketching',scale:'rubric',scaleName:'1–5 rubric',bands:['5 Exceptional','4 Strong','3 Competent','2 Developing','1 Beginning'],art:['art/storyboard.jpg'],
+  crit:[['Proportion',30],['Value & shading',25],['Line quality',25],['Composition',20]],
+  ev:['Eye line and nose length sit in believable proportion.','Soft graphite gradients model the face; darkest darks are a little timid.','Confident, varied strokes in the hair; facial contours are clean.','Portrait is centred with breathing room; the neck fades off naturally.'],
+  first:'A sensitive, confident portrait study with lovely hair rendering.',tips:['Push the darkest values under the jaw and in the hair to add depth.','Try a 3/4 view next to practise foreshortening.'],box:[10,22,26,56]}};
+const BATCH=[
+ {id:'ANI-24A',brand:'Animation',centre:'Mumbai',fac:'Kavya R.',subj:['concept','anim','story']},
+ {id:'DES-24B',brand:'Design & VFX',centre:'Pune',fac:'Rahul S.',subj:['concept','vfx']},
+ {id:'VFX-24C',brand:'Design & VFX',centre:'Bengaluru',fac:'Neha P.',subj:['model3d','vfx','anim']},
+ {id:'ANI-24D',brand:'Animation',centre:'Delhi',fac:'Imran K.',subj:['model3d','story','concept']}];
+const NAMES=['Aarav M.','Sana K.','Rohan D.','Meera P.','Kabir S.','Ishita R.','Vihaan T.','Anaya G.','Arjun N.','Diya B.','Reyansh P.','Kiara J.','Aditya V.','Myra C.','Vivaan L.','Saanvi H.','Atharv K.','Zara F.','Krish A.','Navya D.','Ayaan W.','Riya S.','Dhruv M.','Tara Q.','Kian O.','Ira E.','Yash U.','Pari Z.','Om R.','Avni Y.','Neil X.','Sia I.'];
+const ago=['8m ago','22m ago','1h ago','2h ago','3h ago','5h ago','Yesterday','2 days ago'];
+const SUBS=[];let ni=0;
+BATCH.forEach(b=>{for(let k=0;k<8;k++){const st=NAMES[ni++];b.subj.forEach(sid=>{const S=SUBJ[sid];
+ const base=2.6+rnd()*2;const ai=S.crit.map((_,i)=>Math.max(1,Math.min(5,Math.round(base+(rnd()-.5)*1.6-(i===S.crit.length-1&&sid==='concept'?.6:0)))));
+ const conf=S.crit.map((_,i)=>{const r=rnd();return (sid==='concept'&&i===4)||r<.12?'l':r<.42?'m':'h'});
+ const r=rnd();const status=r<.5?'released':r<.82?'draft':'new';
+ const fac=status==='released'?ai.map((v,i)=>rnd()<(sid==='concept'&&i===4?.45:.1)?Math.max(1,Math.min(5,v+(v>=5?-1:v<=1?1:(rnd()<.5?-1:1)))):v):null;
+ const flags=[];if(sid==='concept'&&rnd()<.5)flags.push('Side view missing');if(rnd()<.18)flags.push('Process proof missing');
+ SUBS.push({id:'S-'+(1000+SUBS.length),st,batch:b.id,brand:b.brand,centre:b.centre,fac:b.fac,sid,img:pick(S.art),ai,conf,facScore:fac,status,flags,when:pick(ago)})})}});
+const FEED=[{t:'2h ago',c:'var(--ok)',x:'Kavya R. approved 6 reports in ANI-24A · 1 override'},{t:'3h ago',c:'var(--acc)',x:'AI evaluator drafted 14 reports for VFX-24C'},{t:'Yesterday',c:'var(--vio)',x:'Rubric v3 published for 2D Concept Art · anatomy set to faculty-only'},{t:'Yesterday',c:'var(--info)',x:'Neha P. returned 2 submissions for missing wireframes'}];
+const TREND=[77,79,80,83,84];
+const LIVE={tr:[80,81,83,82,84,85,84,86,85,86,87,86,87,86,87,88],wait:[],rel:[],ovr:[],rt:[3.1,2.9,2.8,2.9,2.7,2.6,2.6,2.5,2.6,2.5,2.4,2.5,2.4,2.4,2.3,2.4]};
+
+/* ---------- grading ---------- */
+const pct=(s,arr)=>{const S=SUBJ[s.sid];let t=0;S.crit.forEach((c,i)=>t+=arr[i]*c[1]);return Math.round(t/5)};
+function grade(s,arr){const S=SUBJ[s.sid],p=pct(s,arr);
+ if(S.scale==='rubric')return (p/20).toFixed(1)+' / 5';
+ if(S.scale==='pct')return p+'%';
+ if(S.scale==='pmd')return p>=80?'Distinction':p>=65?'Merit':p>=50?'Pass':'Refer';
+ return p>=85?'A':p>=70?'B':p>=55?'C':p>=40?'D':'E'}
+const finalArr=s=>s.facScore||s.ai;
+const confOf=s=>s.conf.includes('l')?'l':s.conf.filter(c=>c==='m').length>1?'m':'h';
+const CB={h:['b-ok','High'],m:['b-warn','Medium'],l:['b-bad','Low']};
+const STB={released:['b-ok','Released'],draft:['b-acc','AI draft · awaiting faculty'],new:['','Not evaluated'],returned:['b-info','Returned to student']};
+const agreeStats=list=>{let tot=0,ag=0,rel=0;list.forEach(s=>{if(s.status!=='released'||!s.facScore)return;rel++;s.ai.forEach((v,i)=>{tot++;if(v===s.facScore[i])ag++})});const a=tot?Math.round(ag/tot*100):0;return{agree:a,ovr:tot?100-a:0,rel}};
+const critAgree=sid=>SUBJ[sid].crit.map((c,i)=>{let t=0,a=0;SUBS.forEach(s=>{if(s.sid===sid&&s.facScore){t++;if(s.ai[i]===s.facScore[i])a++}});return t?Math.round(a/t*100):80});
+const AIOK={};Object.keys(SUBJ).forEach(k=>AIOK[k]=SUBJ[k].crit.map((_,i)=>!(k==='concept'&&i===4)));
+
+/* ---------- filters ---------- */
+const F={brand:'all',batch:'all',subj:'all',q:''};
+function fillFilters(){$('fBatch').innerHTML='<option value="all">All batches</option>'+BATCH.filter(b=>F.brand==='all'||b.brand===F.brand).map(b=>`<option ${F.batch===b.id?'selected':''}>${b.id}</option>`).join('');
+ $('fSubj').innerHTML='<option value="all">All subjects</option>'+Object.entries(SUBJ).map(([k,v])=>`<option value="${k}" ${F.subj===k?'selected':''}>${v.name}</option>`).join('')}
+const filtered=()=>SUBS.filter(s=>(F.brand==='all'||s.brand===F.brand)&&(F.batch==='all'||s.batch===F.batch)&&(F.subj==='all'||s.sid===F.subj)&&(!F.q||s.st.toLowerCase().includes(F.q)));
+$('fBrand').addEventListener('change',e=>{F.brand=e.target.value;if(F.batch!=='all'&&BATCH.find(b=>b.id===F.batch).brand!==F.brand&&F.brand!=='all')F.batch='all';fillFilters();render()});
+$('fBatch').addEventListener('change',e=>{F.batch=e.target.value;if(view==='classes'&&F.batch!=='all')selBatch=F.batch;render()});
+$('fSubj').addEventListener('change',e=>{F.subj=e.target.value;if(view==='subjects'&&F.subj!=='all')selSubj=F.subj;render()});
+$('fq').addEventListener('input',e=>{F.q=e.target.value.trim().toLowerCase();render()});
+
+/* ---------- nav ---------- */
+const I={o:'<path d="M3 3h7v7H3zM14 3h7v4h-7zM14 11h7v10h-7zM3 14h7v7H3z" fill="none" stroke="currentColor" stroke-width="1.6"/>',c:'<path d="M4 19V8l8-4 8 4v11M8 19v-6h8v6" fill="none" stroke="currentColor" stroke-width="1.6"/>',s:'<path d="M4 5h16M4 12h16M4 19h10" stroke="currentColor" stroke-width="1.6"/>',g:'<rect x="3" y="3" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="3" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="13" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="13" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>',e:'<path d="M12 3l2.2 5.6L20 9l-4.5 3.8L17 19l-5-3.2L7 19l1.5-6.2L4 9l5.8-.4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',a:'<path d="M5 12l4 4 10-10" fill="none" stroke="currentColor" stroke-width="1.8"/>',f:'<circle cx="5" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="19" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 6h10M6 8l5 8M18 8l-5 8" stroke="currentColor" stroke-width="1.6"/>'};
+const VIEWS=[['overview','Overview','o'],['classes','Classes & batches','c'],['subjects','Subjects & rubrics','s'],['submissions','Submissions','g'],['evaluator','AI evaluator','e'],['approvals','Approvals','a'],['flow','Architecture','f']];
+let view='overview',selBatch=BATCH[0].id,selSubj='concept',cur=null,subFilter='all';
+function drawNav(){const n=SUBS.filter(s=>s.status==='draft').length;$('nav').innerHTML=VIEWS.map(([k,l,ic])=>`<a href="#${k}" ${view===k?'aria-current="page"':''}><svg viewBox="0 0 24 24">${I[ic]}</svg>${l}${k==='approvals'?`<span class="cnt">${n}</span>`:''}</a>`).join('')}
+addEventListener('hashchange',route);
+function route(){const h=location.hash.slice(1);const ok=VIEWS.map(v=>v[0]);if(h.startsWith('eval-')){cur=SUBS.find(s=>s.id===h.slice(5))||cur;view='evaluator'}else view=ok.includes(h)?h:'overview';render();scrollTo(0,0)}
+function toast(h){const t=$('toast');t.innerHTML=h;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),3200)}
+
+/* ---------- views ---------- */
+const spark=(a,c)=>{const mx=Math.max(...a),mn=Math.min(...a),w=200,h=26;const pts=a.map((v,i)=>`${i/(a.length-1)*w},${h-3-(v-mn)/(mx-mn||1)*(h-6)}`).join(' ');return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="0,${h} ${pts} ${w},${h}" fill="${c}" opacity=".12"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`};
+function hero(t,a,p,right=''){return `<div class="hero"><div><h1>${t} <span>${a}</span></h1><p>${p}</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${right}<span class="badge">Simulated sample data</span></div></div>`}
+function rowSub(s){const S=SUBJ[s.sid];return `<tr class="rowbtn" data-open="${s.id}"><td><div class="who"><img class="thumb" src="${s.img}" alt=""><div><div style="font-weight:500">${esc(s.st)}</div><div class="sub">${s.batch}</div></div></div></td><td>${S.name}</td><td class="mono">${s.status==='new'?'—':grade(s,finalArr(s))}</td><td>${s.status==='new'?'':`<span class="badge ${CB[confOf(s)][0]}"><i></i>${CB[confOf(s)][1]}</span>`}</td><td><span class="badge ${STB[s.status][0]}"><i></i>${STB[s.status][1]}</span></td><td class="sub">${s.when}</td></tr>`}
+
+function vOverview(){const L=filtered();const st=agreeStats(L);const drafts=L.filter(s=>s.status==='draft');const rel=L.filter(s=>s.status==='released').length;
+ const subjList=F.subj==='all'?Object.keys(SUBJ):[F.subj];
+ const sa=subjList.map(k=>{const v=critAgree(k);return[k,Math.round(v.reduce((a,b)=>a+b,0)/v.length)]});
+ const tr=LIVE.tr;const D=SUBS.filter(s=>s.status==='draft').length,R=SUBS.filter(s=>s.status==='released').length;if(!LIVE.wait.length){for(let i=15;i>=0;i--){LIVE.wait.push(D+Math.round(Math.sin(i)*3)+i%4);LIVE.rel.push(Math.max(0,R-i*2));LIVE.ovr.push(st.ovr+((i*7)%5)-2)}}
+ return hero('Assessment','overview',`${L.length} submissions across ${new Set(L.map(s=>s.batch)).size} batches and ${new Set(L.map(s=>s.sid)).size} subjects.`,`<a href="#evaluator"><button class="accent">Open AI evaluator</button></a>`)+
+ `<section class="kpis">${[['AI–faculty agreement',tr[tr.length-1]+'%','exact match · live',tr,'#ff5a1f'],['Awaiting faculty',drafts.length,'AI drafts',LIVE.wait,'#f5a524'],['Released',rel,'feedback sent',LIVE.rel,'#22c55e'],['Criteria overridden',LIVE.ovr[LIVE.ovr.length-1]+'%','target <20%',LIVE.ovr,'#60a5fa'],['Review time / piece',LIVE.rt[LIVE.rt.length-1].toFixed(1)+'m','was 11 min',LIVE.rt.map(x=>-x),'#a1a1aa']].map(k=>`<div class="kpi"><div class="k">${k[0]}</div><div class="v">${k[1]}<small class="sub">${k[2]}</small></div>${spark(k[3],k[4])}</div>`).join('')}</section>
+ <div class="grid">
+  <section class="p c7"><div class="ph"><div><h2>Agreement · live</h2><div class="sub">Rolling exact AI–faculty match per criterion, updated as faculty approve</div></div><span class="badge b-ok"><i class="lv"></i>Live</span></div><svg class="trend" id="trend"></svg></section>
+  <section class="p c5 bars"><div class="ph"><div><h2>Agreement by subject</h2><div class="sub">Exact match per criterion · line marks the 80% go-live bar</div></div></div>${sa.map(([k,v])=>`<div class="row"><span>${SUBJ[k].name}</span><span class="pc">${v}%</span><div class="trk"><i class="${v<80?'lo':''}" style="width:${v}%"></i></div></div>`).join('')}</section>
+  <section class="p c8"><div class="ph"><div><h2>Awaiting faculty approval</h2><div class="sub">Click a row to open the AI report</div></div><a href="#approvals"><button>Open queue</button></a></div><div class="scroll"><table><thead><tr><th>Student</th><th>Subject</th><th>AI grade</th><th>Confidence</th><th>Status</th><th>Submitted</th></tr></thead><tbody>${drafts.slice(0,6).map(rowSub).join('')||'<tr><td colspan="6" class="empty">Nothing waiting. 🎉</td></tr>'}</tbody></table></div></section>
+  <section class="p c4"><div class="ph"><h2>Activity</h2></div><ul class="feed">${FEED.slice(0,7).map((f,i)=>`<li class="${f.n?'new':''}"><span class="dot" style="background:${f.c}"></span><span>${esc(f.x)}</span><span class="sub">${f.t}</span></li>`).join('')}</ul></section>
+ </div>`}
+
+function vClasses(){const bs=BATCH.filter(b=>F.brand==='all'||b.brand===F.brand);if(!bs.find(b=>b.id===selBatch))selBatch=bs[0].id;const b=BATCH.find(x=>x.id===selBatch);
+ const studs=[...new Set(SUBS.filter(s=>s.batch===b.id&&(!F.q||s.st.toLowerCase().includes(F.q))).map(s=>s.st))];
+ return hero('Classes &amp;','batches','Pick a batch to open its gradebook. Each subject keeps its own grading scale.')+
+ `<div class="batches">${bs.map(x=>{const L=SUBS.filter(s=>s.batch===x.id);const d=L.filter(s=>s.status==='draft').length;const st=agreeStats(L);return `<button class="bc" data-batch="${x.id}" aria-pressed="${x.id===selBatch}"><div class="id">${x.id}</div><div class="nm">${x.brand} · ${x.centre}</div><div class="sub" style="margin-bottom:10px">Faculty: ${x.fac} · ${x.subj.map(k=>SUBJ[k].name).join(', ')}</div><div class="st"><span><b>8</b>students</span><span><b>${d}</b>to approve</span><span><b>${st.agree}%</b>agreement</span></div></button>`}).join('')}</div>
+ <section class="p"><div class="ph"><div><h2>Gradebook · ${b.id}</h2><div class="sub">Click any cell to open that submission in the AI evaluator</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="badge b-ok"><i></i>Released</span><span class="badge b-acc"><i></i>AI draft</span><span class="badge"><i></i>Not evaluated</span></div></div>
+ <div class="scroll"><table class="gb"><thead><tr><th>Student</th>${b.subj.map(k=>`<th>${SUBJ[k].name}<div class="sub" style="font-weight:400">${SUBJ[k].scaleName}</div></th>`).join('')}</tr></thead><tbody>${studs.map(n=>`<tr><td style="font-weight:500">${esc(n)}</td>${b.subj.map(k=>{const s=SUBS.find(x=>x.st===n&&x.sid===k&&x.batch===b.id);const cls={released:'rel',draft:'dr',new:'nw',returned:'ret'}[s.status];return `<td><span class="cell ${cls} ${s.flash?'flash':''}" role="button" tabindex="0" data-open="${s.id}"><b>${s.status==='new'?'—':grade(s,finalArr(s))}</b><small>${s.status==='released'?'Final':s.status==='draft'?'AI draft':s.status==='returned'?'Returned':'Pending'}</small></span></td>`}).join('')}</tr>`).join('')}</tbody></table></div></section>`}
+
+function vSubjects(){const S=SUBJ[selSubj];const ag=critAgree(selSubj);
+ return hero('Subjects &amp;','rubrics','Every subject has its own rubric, weights and grading scale. Turn AI scoring off for any criterion that is not ready.')+
+ `<div class="tabs">${Object.entries(SUBJ).map(([k,v])=>`<button data-subj="${k}" aria-pressed="${k===selSubj}">${v.name}</button>`).join('')}</div>
+ <div class="grid"><section class="p c8"><div class="ph"><div><h2>${S.name} · rubric v3</h2><div class="sub">Weights add to 100 · agreement from released work</div></div><span class="badge b-vio">${S.scaleName}</span></div>
+ <div class="crow sub" style="padding-top:0"><span>Criterion</span><span>Weight</span><span>AI agree</span><span>AI scoring</span></div>
+ ${S.crit.map((c,i)=>`<div class="crow"><span style="font-weight:500">${c[0]}</span><span><span class="sub mono">${c[1]}%</span><div class="wbar"><i style="width:${c[1]*2.5}%"></i></div></span><span class="mono" style="color:${ag[i]<80?'var(--bad)':'var(--ok)'}">${ag[i]}%</span><span style="display:flex;align-items:center;gap:8px"><button class="sw" role="switch" aria-checked="${AIOK[selSubj][i]}" data-crit="${i}" aria-label="AI scoring for ${c[0]}"></button><span class="sub">${AIOK[selSubj][i]?'AI drafts':'Faculty only'}</span></span></div>`).join('')}</section>
+ <section class="p c4"><div class="ph"><h2>Grading scale</h2></div><div class="scale">${S.bands.map(b=>`<span>${b}</span>`).join('')}</div>
+ <p class="sub" style="margin:14px 0 0">The AI always scores each criterion 1–5. Critiq converts the weighted result into this subject's scale, so the same engine serves every course.</p>
+ <div class="ph" style="margin:16px 0 8px"><h2>Example artwork</h2></div><img src="${S.art[0]}" alt="" style="width:100%;border-radius:10px;border:1px solid var(--line)"></section></div>`}
+
+function vSubs(){const L=filtered().filter(s=>subFilter==='all'||s.status===subFilter);
+ return hero('Student','submissions',`${L.length} pieces of work. Open any card to run the AI evaluator or review its report.`)+
+ `<div class="chips" id="sf" style="margin-bottom:12px">${[['all','All'],['new','Not evaluated'],['draft','AI draft'],['released','Released'],['returned','Returned']].map(([k,l])=>`<button data-sf="${k}" aria-pressed="${subFilter===k}">${l}</button>`).join('')}</div>
+ <p class="sub" style="margin:-4px 0 12px">Sample artwork: free-licence images from Unsplash, used to illustrate student submissions.</p><div class="gal">${L.slice(0,40).map(s=>`<button class="card" data-open="${s.id}"><img src="${s.img}" alt="${esc(SUBJ[s.sid].name)} by ${esc(s.st)}" loading="lazy"><div class="b"><div class="t"><b>${esc(s.st)}</b><span class="mono sub">${s.status==='new'?'':grade(s,finalArr(s))}</span></div><div class="sub">${SUBJ[s.sid].name} · ${s.batch}</div><div style="margin-top:8px;display:flex;gap:4px;flex-wrap:wrap"><span class="badge ${STB[s.status][0]}"><i></i>${STB[s.status][1]}</span>${s.flags.map(f=>`<span class="badge b-bad">${f}</span>`).join('')}</div></div></button>`).join('')||'<div class="empty">No submissions match these filters.</div>'}</div>`}
+
+/* evaluator state */
+let edit=null,phase='idle',lastChange=null;
+function stepIdx(s){return phase==='running'?2:s.status==='new'?0:s.status==='draft'?4:5}
+function vEval(){if(!cur)cur=SUBS.find(s=>s.status==='new')||SUBS[0];const s=cur,S=SUBJ[s.sid];if(!edit||edit.id!==s.id)edit={id:s.id,v:[...(s.facScore||s.ai)],note:''};
+ const si=stepIdx(s);const steps=['Uploaded','Pre-checks','AI evaluating','Report ready','Faculty review','Released'];
+ const others=SUBS.filter(x=>x.status!=='released'&&x.id!==s.id).slice(0,40);
+ return hero('AI','evaluator',`${esc(s.st)} · ${S.name} · ${s.batch}`,`<select id="pickSub" aria-label="Choose submission"><option>${esc(s.st)} · ${S.name}</option>${others.map(x=>`<option value="${x.id}">${esc(x.st)} · ${SUBJ[x.sid].name} · ${STB[x.status][1]}</option>`).join('')}</select>`)+
+ `<div class="ev"><section class="p"><div class="viewer ${phase==='running'?'scanning':''} ${s.status!=='new'&&phase!=='running'?'done':''}" id="viewer"><img src="${s.img}" alt="${esc(S.name)} submission by ${esc(s.st)}"><div class="scan"></div><div class="hl" style="left:${S.box[0]}%;top:${S.box[1]}%;width:${S.box[2]}%;height:${S.box[3]}%"><span>${S.crit[S.crit.length-1][0]} · check</span></div></div>
+  <div class="meta"><div><small>Submission</small>${s.id}</div><div><small>Submitted</small>${s.when}</div><div><small>Faculty</small>${s.fac}</div><div><small>Grading scale</small>${S.scaleName}</div></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${s.flags.length?s.flags.map(f=>`<span class="badge b-bad">${f}</span>`).join(''):'<span class="badge b-ok">All pre-checks passed</span>'}</div></section>
+ <section class="p"><div class="stepper">${steps.map((t,i)=>`<div class="stp ${i<si?'done':i===si?'cur':''}">${t}</div>`).join('')}</div><div id="evBody">${evBody(s)}</div></section></div>`}
+function ring(p,txt,sub){const r=36,c=2*Math.PI*r;return `<div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${r}" fill="none" stroke="#222228" stroke-width="7"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="url(#rg)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p/100)}"/><defs><linearGradient id="rg"><stop offset="0" stop-color="#ffb08a"/><stop offset="1" stop-color="#ff5a1f"/></linearGradient></defs></svg><b>${txt}<small>${sub}</small></b></div>`}
+function evBody(s){const S=SUBJ[s.sid];
+ if(phase==='running')return `<h2>Running AI evaluator…</h2><p class="sub">Checking the brief, retrieving the ${S.name} rubric, then scoring three times for consistency.</p><div class="runs">${['Pre-checks','Rubric fetch','Run 1','Run 2','Run 3','Confidence gate'].map((t,i)=>`<div class="run"><span>${t}</span><div class="tk"><i id="rk${i}"></i></div><span id="rs${i}">queued</span></div>`).join('')}</div>`;
+ if(s.status==='new')return `<div class="empty" style="padding:28px 10px"><h2 style="font-size:18px;margin-bottom:6px">Not evaluated yet</h2><p class="sub" style="margin:0 0 16px">The AI will score ${S.crit.length} criteria against the ${S.name} rubric and draft a report for ${s.fac}.</p><button class="accent" id="runAI">Run AI evaluator</button></div>`;
+ const lock=s.status!=='draft';const ai=s.ai,fp=pct(s,ai),cf=confOf(s);
+ return `<div class="rep"><div class="hd">${ring(fp,grade(s,ai).replace(' / 5',''),S.scale==='rubric'?'of 5':'AI grade')}<div><div class="sub">Critiq report · ${S.name}</div><h2 style="font-size:17px;margin:2px 0 6px">${esc(S.first)}</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="badge ${CB[cf][0]}"><i></i>${CB[cf][1]} overall confidence</span><span class="badge">3 runs · drift ${(0.2+rnd()*.3).toFixed(2)}</span></div></div><span class="badge ${STB[s.status][0]}"><i></i>${STB[s.status][1]}</span></div>
+ <div class="sec"><h3>CRITERIA · AI score (outlined) vs faculty score (filled)</h3>${S.crit.map((c,i)=>`<div class="cr"><div class="nm">${c[0]} <span class="sub mono">${c[1]}%</span><span class="badge ${CB[s.conf[i]][0]}">${CB[s.conf[i]][1]}</span>${!AIOK[s.sid][i]?'<span class="badge b-vio">Faculty only</span>':''}${edit.v[i]!==ai[i]?'<span class="badge b-info">Edited</span>':''}</div><div class="sc" ${lock?'aria-disabled="true"':''}>${[1,2,3,4,5].map(n=>`<button data-c="${i}" data-n="${n}" class="${n===edit.v[i]?'on':''} ${n===ai[i]?'ai':''}" aria-label="${c[0]} score ${n}">${n}</button>`).join('')}</div><div class="evd">Evidence: ${S.ev[i]}</div></div>`).join('')}</div>
+ <div class="sec"><h3>THINGS TO IMPROVE</h3><ul class="tips">${S.tips.map(t=>`<li>${t}</li>`).join('')}${s.flags.map(f=>`<li>${f==='Side view missing'?'Upload the side view the brief asks for.':'Attach WIP layers or the scene file as process proof.'}</li>`).join('')}</ul></div>
+ <div class="sec"><h3>ENCOURAGEMENT</h3><p style="margin:0;color:var(--mute)">You clearly understand the fundamentals here. Small, focused changes will lift this to the next band.</p></div>
+ ${s.status==='draft'?`<div class="sec"><h3>FACULTY DECISION · ${s.fac}</h3><textarea id="note" placeholder="Optional note to the student">${esc(edit.note)}</textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center"><button class="accent" id="approve">Approve &amp; release · ${grade(s,edit.v)}</button><button id="sendback">Return for resubmission</button><button id="resetE">Reset to AI draft</button></div></div>`:''}</div>
+ ${lastChange&&lastChange.id===s.id?lastChange.html:''}`}
+
+function runAI(){phase='running';render();const T=rm?60:520;let i=0;
+ const tick=()=>{const k=$('rk'+i),t=$('rs'+i);if(!k){phase='idle';return}k.style.width='100%';t.textContent='done';i++;if(i<6)setTimeout(tick,T);else setTimeout(()=>{phase='idle';cur.status='draft';cur.when='just now';FEED.unshift({t:'just now',c:'var(--acc)',x:`AI evaluator drafted a report for ${cur.st} · ${SUBJ[cur.sid].name}`,n:1});drawNav();render();toast('<b>Report ready</b><div class="sub">Sent to '+cur.fac+' for approval</div>')},T)};
+ setTimeout(tick,200)}
+function approve(){const s=cur,S=SUBJ[s.sid];const aiG=grade(s,s.ai),fG=grade(s,edit.v);const ch=edit.v.map((v,i)=>v!==s.ai[i]?S.crit[i][0]+` ${s.ai[i]}→${v}`:null).filter(Boolean);
+ const before=agreeStats(SUBS).agree;s.facScore=[...edit.v];s.status='released';s.flash=1;s.when='just now';const after=agreeStats(SUBS).agree;
+ FEED.unshift({t:'just now',c:'var(--ok)',x:`${s.fac} approved ${s.st} · ${S.name} · ${fG}${ch.length?` (${ch.length} override${ch.length>1?'s':''})`:''}`,n:1});
+ lastChange={id:s.id,html:`<div class="changes"><h2 style="font-size:14px;margin-bottom:6px">✓ Approved. Here's what changed</h2>
+ <div class="chg"><i>●</i><span>Status: <b>AI draft</b> → <b>Released</b> to ${esc(s.st)}</span></div>
+ <div class="chg"><i>●</i><span>Grade: AI suggested <b>${aiG}</b> → final <b>${fG}</b>${ch.length?` · overrides: ${ch.join(', ')}`:' · no overrides'}</span></div>
+ <div class="chg"><i>●</i><span>Gradebook ${s.batch} updated · <a href="#classes" style="color:var(--acc)">view cell</a></span></div>
+ <div class="chg"><i>●</i><span>Agreement log +${S.crit.length} criteria · overall agreement ${before}% → ${after}%</span></div>
+ <div class="chg"><i>●</i><span>Approvals queue: ${SUBS.filter(x=>x.status==='draft').length} remaining</span></div>
+ <div class="notif"><div class="sub">Student notification preview · LMS app</div><b>Your ${S.name} feedback is ready: ${fG}</b><div class="sub">${edit.note?esc(edit.note):'Reviewed by '+s.fac+'. Open to see your 2 next steps.'}</div></div></div>`};
+ selBatch=s.batch;drawNav();render();toast(`<b>Released to ${esc(s.st)}</b><div class="sub">${fG} · gradebook and metrics updated</div>`);setTimeout(()=>{s.flash=0},2500)}
+
+function vApprovals(){const L=filtered().filter(s=>s.status==='draft');const hi=L.filter(s=>confOf(s)==='h');
+ return hero('Faculty','approvals',`${L.length} AI drafts waiting. High-confidence drafts can be approved in bulk; everything else needs a look.`,`<button class="accent" id="bulk" ${hi.length?'':'disabled'}>Approve ${hi.length} high-confidence</button>`)+
+ `<section class="p"><div class="scroll"><table><thead><tr><th>Student</th><th>Subject</th><th>AI grade</th><th>Confidence</th><th>Status</th><th>Submitted</th></tr></thead><tbody>${L.map(rowSub).join('')||'<tr><td colspan="6" class="empty">Queue is clear.</td></tr>'}</tbody></table></div></section>`}
+
+/* architecture */
+let archTab='n8n';
+/* n8n-style workflow */
+const NN=[
+ {id:'wh',x:40,y:120,t:'Webhook',s:'POST /submissions',c:'#ff6d5a',ic:'⚡',trig:1,p:{httpMethod:'POST',path:'/submissions',responseMode:'onReceived',authentication:'headerAuth'},o:{submission_id:'S-1042',student:'Aarav M.',subject:'2D Concept Art',file_url:'s3://critiq/S-1042.png'}},
+ {id:'s3',x:190,y:120,t:'AWS S3',s:'Download artwork',c:'#e8932e',ic:'S3',p:{operation:'download',bucket:'critiq-submissions',fileKey:'={{$json.file_url}}'},o:{binary:{data:'S-1042.png · 2400×1800 · 1.8 MB'}}},
+ {id:'code1',x:340,y:120,t:'Code',s:'Pre-checks',c:'#ff9922',ic:'{}',p:{language:'python',code:'check resolution, required views,\npHash duplicate search, C2PA metadata'},o:{resolution_ok:true,views_found:1,views_required:2,duplicate:false,flags:['Side view missing']}},
+ {id:'if1',x:490,y:120,t:'If',s:'Checks passed?',c:'#409a5a',ic:'⑂',p:{conditions:'{{$json.resolution_ok}} is true AND {{$json.duplicate}} is false'},o:{branch:'true'}},
+ {id:'mail',x:640,y:310,t:'Gmail',s:'Ask to resubmit',c:'#ea4335',ic:'✉',p:{to:'={{$json.student_email}}',subject:'Please resubmit your work',message:'Template: resubmission_v2'},o:{sent:false,note:'skipped in this run'}},
+ {id:'pg1',x:640,y:120,t:'Postgres',s:'Get rubric + brief',c:'#336791',ic:'PG',p:{operation:'executeQuery',query:'SELECT * FROM rubrics WHERE subject = $1 AND active'},o:{rubric:'2D Concept Art v3',criteria:5,weights:[20,20,20,20,20]}},
+ {id:'agent',x:820,y:100,t:'AI Agent',s:'Critiq evaluator',c:'#7c5cff',ic:'✦',big:1,p:{agent:'Tools Agent',systemMessage:'Score ONLY against the rubric. Cite visible evidence + bbox. Give confidence 0–1. Never judge originality.',hasOutputParser:true,maxIterations:6},o:{criteria:[{criterion:'Brief compliance',score:3,confidence:0.91},{criterion:'Character appeal',score:4,confidence:0.88},{criterion:'Anatomy',score:3,confidence:0.52}]}},
+ {id:'llm',x:715,y:310,t:'Anthropic Chat Model',s:'Claude · vision',c:'#d97757',ic:'A',sub:'ai_languageModel',p:{model:'claude-sonnet (vision)',temperature:0.4,maxTokens:2000},o:{tokens_in:14210,tokens_out:1820}},
+ {id:'vec',x:855,y:310,t:'Vector Store Tool',s:'pgvector · exemplars',c:'#3ecf8e',ic:'◈',sub:'ai_tool',p:{store:'Postgres pgVector',table:'graded_exemplars',embeddings:'SigLIP image + text',topK:6},o:{retrieved:6,bands:[2,3,3,4,4,5]}},
+ {id:'parser',x:995,y:310,t:'Structured Output Parser',s:'CriterionScore[]',c:'#8b8b95',ic:'⟨⟩',sub:'ai_outputParser',p:{schema:'{ criterion, score 1–5, evidence, bbox, confidence }'},o:{valid:true,retries:0}},
+ {id:'code2',x:1010,y:120,t:'Code',s:'Self-consistency ×3',c:'#ff9922',ic:'{}',p:{language:'javascript',code:'run agent 3×, take median score,\nflag criteria with variance > 0.4'},o:{median_scores:[3,4,4,3,3],max_variance:0.31}},
+ {id:'sw',x:1160,y:120,t:'Switch',s:'Confidence router',c:'#409a5a',ic:'⇉',p:{rules:['min_confidence >= 0.75 → output 0 (high)','otherwise → output 1 (low)']},o:{route:'high'}},
+ {id:'pg2',x:1310,y:30,t:'Postgres',s:'Save draft report',c:'#336791',ic:'PG',p:{operation:'insert',table:'reports',columns:'submission_id, scores, summary, status=draft'},o:{report_id:'R-8812',status:'draft'}},
+ {id:'slack',x:1310,y:220,t:'Slack',s:'Alert faculty',c:'#4a154b',ic:'#',p:{channel:'#faculty-reviews',text:'Low-confidence criterion on {{$json.submission_id}}: please review'},o:{ok:true,ts:'1734512345.0021'}},
+ {id:'wait',x:1460,y:120,t:'Wait',s:'Faculty approval',c:'#8b8b95',ic:'⏸',p:{resume:'On webhook call',webhookSuffix:'/approve/{{$json.report_id}}',limit:'72h'},o:{approved_by:'Kavya R.',overrides:1}},
+ {id:'http',x:1610,y:120,t:'HTTP Request',s:'LMS grade sync',c:'#0088cc',ic:'↗',p:{method:'POST',url:'https://lms.example.edu/lti/ags/scores',auth:'OAuth2 (LTI 1.3)'},o:{status:200,grade:'3.6 / 5'}},
+ {id:'pg3',x:1760,y:120,t:'Postgres',s:'Log AI vs faculty',c:'#336791',ic:'PG',p:{operation:'insert',table:'eval_log',columns:'criterion, ai_score, faculty_score, delta'},o:{rows:5}}];
+const NE=[['wh','s3'],['s3','code1'],['code1','if1'],['if1','pg1','true'],['if1','mail','false'],['pg1','agent'],['agent','code2'],['code2','sw'],['sw','pg2','high'],['sw','slack','low'],['pg2','wait'],['slack','wait'],['wait','http'],['http','pg3'],['llm','agent','sub'],['vec','agent','sub'],['parser','agent','sub']];
+const RUN_HI=['wh','s3','code1','if1','pg1',['llm','vec','parser','agent'],'code2','sw','pg2','wait','http','pg3'];
+const RUN_LO=['wh','s3','code1','if1','pg1',['llm','vec','parser','agent'],'code2','sw','slack','wait','http','pg3'];
+let nnSel='agent',nnRunning=false,nnLow=false;const nnDone=new Set();
+const NW=84,NH=84;
+function nnPort(n,side){const w=n.big?150:NW,h=n.big?110:NH;if(n.sub)return side==='top'?[n.x+NW/2,n.y]:[n.x+NW/2,n.y];return side==='out'?[n.x+w,n.y+h/2]:side==='in'?[n.x,n.y+h/2]:[n.x+w/2,n.y+h]}
+function nnPath(a,b,kind){const A=NN.find(n=>n.id===a),B=NN.find(n=>n.id===b);
+ if(kind==='sub'){const [x1,y1]=[A.x+NW/2,A.y];const w=B.big?150:NW;const tx={llm:.2,vec:.5,parser:.8}[a];const [x2,y2]=[B.x+w*tx,B.y+(B.big?110:NH)];return `M${x1} ${y1} C${x1} ${y1-50},${x2} ${y2+50},${x2} ${y2}`}
+ const [x1,y1]=nnPort(A,'out'),[x2,y2]=nnPort(B,'in');const dx=Math.max(40,(x2-x1)/2);return `M${x1} ${y1} C${x1+dx} ${y1},${x2-dx} ${y2},${x2} ${y2}`}
+function nnDraw(){const cv=$('nncv');if(!cv)return;
+ const edges=NE.map(([a,b,k])=>{const d=nnPath(a,b,k);const lab=k&&k!=='sub'?`<text class="nlab"><textPath href="#e-${a}-${b}" startOffset="50%" text-anchor="middle">${k}</textPath></text>`:'';return `<path id="e-${a}-${b}" class="nedge ${k==='sub'?'sub':''} ${nnDone.has(a)&&nnDone.has(b)?'ok':''}" d="${d}"/>${lab}`}).join('');
+ $('nnsvg').innerHTML=edges+'<g id="nndots"></g>';
+ cv.querySelectorAll('.nn').forEach(e=>e.remove());
+ NN.forEach(n=>{const el=document.createElement('button');el.className=`nn ${n.big?'big':''} ${n.sub?'subn':''} ${n.trig?'trig':''} ${nnDone.has(n.id)?'done':''} ${nnSel===n.id?'sel':''}`;el.dataset.nn=n.id;el.style.left=n.x+'px';el.style.top=n.y+'px';el.style.setProperty('--nc',n.c);
+  el.innerHTML=`<span class="ic">${n.ic}</span>${n.big?`<span class="bt">${n.t}</span><span class="bs">${n.s}</span><span class="pins"><i>Model</i><i>Tool</i><i>Parser</i></span>`:''}<span class="ck">✓</span>${n.big?'':`<span class="lb"><b>${n.t}</b>${n.s}</span>`}${nnDone.has(n.id)?`<span class="items">1 item</span>`:''}`;cv.appendChild(el)});
+ nnPanel()}
+function nnPanel(){const n=NN.find(x=>x.id===nnSel);if(!n||!$('nnpanel'))return;
+ $('nnpanel').innerHTML=`<div class="ph"><div style="display:flex;gap:10px;align-items:center"><span class="pic" style="--nc:${n.c}">${n.ic}</span><div><h2>${n.t}</h2><div class="sub">${n.s}${n.sub?' · sub-node ('+n.sub+')':''}</div></div></div>${nnDone.has(n.id)?'<span class="badge b-ok"><i></i>Success</span>':'<span class="badge">Not run yet</span>'}</div>
+ <div class="sub" style="margin-bottom:6px">Parameters</div><pre class="code">${esc(JSON.stringify(n.p,null,2))}</pre><div class="sub" style="margin:12px 0 6px">Output · 1 item</div><pre class="code">${nnDone.has(n.id)?esc(JSON.stringify(n.o,null,2)):'// Execute the workflow to see output'}</pre>`}
+function nnFly(a,b){const p=$(`e-${a}-${b}`);if(!p||rm)return;const L=p.getTotalLength();const d=document.createElementNS('http://www.w3.org/2000/svg','circle');d.setAttribute('r','5');d.setAttribute('class','ndot');$('nndots').appendChild(d);const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/450);const q=p.getPointAtLength(L*k);d.setAttribute('cx',q.x);d.setAttribute('cy',q.y);if(k<1)requestAnimationFrame(f);else d.remove()};requestAnimationFrame(f)}
+async function nnRun(){if(nnRunning)return;nnRunning=true;nnDone.clear();nnDraw();$('nnrun').disabled=true;const seq=nnLow?RUN_LO:RUN_HI;const wait=ms=>new Promise(r=>setTimeout(r,rm?0:ms));let prev=null;
+ for(const step of seq){const ids=Array.isArray(step)?step:[step];
+  for(const id of ids){const el=document.querySelector(`.nn[data-nn="${id}"]`);if(!el){nnRunning=false;return}el.classList.add('run');
+   if(prev&&!Array.isArray(step))nnFly(prev,id);if(Array.isArray(step)&&id!=='agent')nnFly(id,'agent');await wait(id==='agent'?1100:id==='wait'?900:520);nnDone.add(id);nnSel=id;nnDraw()}
+  prev=ids[ids.length-1]}
+ nnRunning=false;$('nnrun').disabled=false;nnLow=!nnLow;$('nnmode').textContent=nnLow?'Next run: low confidence':'Next run: high confidence';toast(`<b>Workflow executed</b><div class="sub">${seq.flat().length} nodes · 1 item · ${nnLow?'high':'low'}-confidence path</div>`)}
+function nnInit(){nnDraw();const cv=$('nncv');let drag=null;
+ cv.addEventListener('pointerdown',e=>{const b=e.target.closest('.nn');if(!b)return;const n=NN.find(x=>x.id===b.dataset.nn);drag={n,sx:e.clientX,sy:e.clientY,ox:n.x,oy:n.y,moved:false};b.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;if(!drag.moved)return;drag.n.x=Math.max(0,drag.ox+dx);drag.n.y=Math.max(0,drag.oy+dy);const el=cv.querySelector(`.nn[data-nn="${drag.n.id}"]`);el.style.left=drag.n.x+'px';el.style.top=drag.n.y+'px';NE.forEach(([a,b,k])=>{if(a===drag.n.id||b===drag.n.id)$(`e-${a}-${b}`).setAttribute('d',nnPath(a,b,k))})});
+ cv.addEventListener('pointerup',e=>{if(drag&&!drag.moved){nnSel=drag.n.id;nnDraw()}drag=null});
+ $('nnrun').onclick=nnRun;$('nnreset').onclick=()=>{if(nnRunning)return;nnDone.clear();nnDraw()}}
+
+const G={ // agent graph nodes
+ start:{x:50,y:90,t:'START',k:'term'},
+ ingest:{x:180,y:90,t:'ingest_submission',s:'tool · storage'},
+ pre:{x:350,y:90,t:'pre_checks',s:'OpenCV · pHash'},
+ rag:{x:525,y:90,t:'retrieve_context',s:'RAG · pgvector'},
+ score:{x:700,y:90,t:'score_criteria',s:'× N · vision LLM',par:1},
+ cons:{x:880,y:90,t:'self_consistency',s:'n=3 · median'},
+ verify:{x:880,y:250,t:'verify_evidence',s:'crop → verifier'},
+ router:{x:700,y:250,t:'confidence_router',s:'conditional edge',k:'dec'},
+ draft:{x:525,y:250,t:'draft_report',s:'report chain'},
+ flag:{x:525,y:390,t:'flag_for_review',s:'faculty only',low:1},
+ approve:{x:350,y:250,t:'faculty_approval',s:'interrupt()',hitl:1},
+ release:{x:180,y:250,t:'release',s:'LTI grade sync'},
+ end:{x:50,y:250,t:'END',k:'term'}};
+const EDGES=[['start','ingest'],['ingest','pre'],['pre','rag'],['rag','score'],['score','cons'],['cons','verify'],['verify','router'],['router','draft','high'],['router','flag','low'],['draft','approve'],['flag','approve'],['approve','release'],['release','end']];
+const PATH_HI=['start','ingest','pre','rag','score','cons','verify','router','draft','approve','release','end'];
+const PATH_LO=['start','ingest','pre','rag','score','cons','verify','router','flag','approve','release','end'];
+const LOG={
+ ingest:['state.submission','{ id:"S-1042", subject:"2D Concept Art", files:3, rubric:"v3" }'],
+ pre:['pre_checks','format ✓  resolution 2400px ✓  views 1/2 ⚠ side view missing  ·  pHash duplicate: none  ·  C2PA: none'],
+ rag:['retrieve_context','pgvector → rubric v3 (5 criteria, weights) + brief chunk  ·  SigLIP → 6 graded exemplars (bands 2–5) as few-shot anchors'],
+ score:['score_criteria','Send() × 5 in parallel → vision LLM (structured output: CriterionScore{score,evidence,bbox,confidence})'],
+ cons:['self_consistency','3 samples per criterion · temperature 0.4 · median taken · max variance 0.31'],
+ verify:['verify_evidence','bbox crops re-sent to a verifier model: "is this evidence visible?" → 5/5 grounded'],
+ router_hi:['confidence_router','min confidence 0.86 ≥ 0.75 → draft_report'],
+ router_lo:['confidence_router','anatomy confidence 0.52 < 0.75 → flag_for_review (AI score hidden from student)'],
+ draft:['draft_report','summary · criterion table · 2 next steps · encouragement · grade mapped to subject scale'],
+ flag:['flag_for_review','criterion "anatomy" marked faculty-only · rest of report drafted'],
+ approve:['faculty_approval','interrupt() → graph paused · state checkpointed in Postgres · resumes on faculty decision'],
+ release:['release','webhook → LMS (LTI 1.3 AGS grade passback) · notify student · log AI-vs-faculty diff to eval store'],
+ end:['END','trace closed in LangSmith · tokens 18.2k · latency 14.8s · cost ₹2.4']};
+const LAYERS=[
+ ['Clients',['Admin & faculty console · Next.js','Student app / LMS · LTI 1.3','Webhooks out']],
+ ['API & auth',['FastAPI gateway','SSO (OIDC) · RBAC','Rate limits · audit log']],
+ ['Async processing',['Queue · SQS / Redis Streams','Celery workers','Batch API for bulk runs']],
+ ['Agent orchestration',['LangGraph state machine','LangChain tools & chains','Prompt registry · versioned rubrics']],
+ ['Models (via API)',['Vision LLM · Claude / GPT-4o / Gemini (routed)','Small model for pre-checks & routing','Embeddings · SigLIP (image) + text']],
+ ['Data',['Postgres + pgvector','Object storage · S3','Redis cache · prompt caching']],
+ ['LLMOps & evaluation',['LangSmith tracing','Golden set of faculty-graded work','Kappa / agreement / drift dashboards']]];
+const PROMPT=`SYSTEM
+You are an assessment assistant for a creative-arts course.
+Score ONLY against the rubric below. For every criterion:
+- cite evidence that is visible in the image, with a bounding box
+- give a confidence from 0 to 1
+- if it cannot be judged from the image, return null and say why
+Never judge originality, intent, or whether the work is AI-made.
+
+RUBRIC  {rubric.name} v{rubric.version}
+{for c in rubric.criteria}- {c.name} ({c.weight}%): {c.descriptor_by_band}{end}
+
+ASSIGNMENT BRIEF
+{brief_chunks}
+
+GRADED EXAMPLES  (retrieved by image similarity)
+{for ex in exemplars}[image] band {ex.band}: {ex.faculty_note}{end}
+
+USER
+[image: submission.png]  Criterion to score: {criterion.name}`;
+const SCHEMA=`class CriterionScore(BaseModel):
+    criterion: str
+    score: conint(ge=1, le=5) | None
+    evidence: str            # what is visible, in plain words
+    bbox: tuple[float, float, float, float] | None  # x, y, w, h (0–1)
+    confidence: confloat(ge=0, le=1)
+
+# LangGraph wiring (abridged)
+g = StateGraph(EvalState)
+g.add_node("pre_checks", pre_checks)
+g.add_node("retrieve_context", retrieve_context)      # pgvector + SigLIP
+g.add_node("score_criteria", score_one)                # vision LLM .with_structured_output(CriterionScore)
+g.add_conditional_edges("retrieve_context", lambda s: [Send("score_criteria", c) for c in s.criteria])
+g.add_node("self_consistency", aggregate)              # median of 3 samples
+g.add_node("verify_evidence", verify)
+g.add_conditional_edges("confidence_router", route, {"high": "draft_report", "low": "flag_for_review"})
+g.add_node("faculty_approval", approval)              # interrupt() for human-in-the-loop
+app = g.compile(checkpointer=PostgresSaver(conn), interrupt_before=["faculty_approval"])`;
+const OUT=`{
+  "criterion": "Anatomy & proportions",
+  "score": 3,
+  "evidence": "Left arm is hidden by the cape; torso-to-leg ratio looks short.",
+  "bbox": [0.24, 0.47, 0.22, 0.34],
+  "confidence": 0.52
+}`;
+const EVM=[['Exact agreement','86%','AI score = faculty score'],['Within ±1','97%','per criterion'],['Weighted kappa','0.78','substantial agreement'],['Mean abs. error','0.21','on a 1–5 scale'],['p95 latency','18 s','per submission'],['Cost per evaluation','₹2.4','3 runs, prompt caching']];
+function vFlow(){const tabs=[['n8n','Workflow canvas'],['graph','Agent graph (LangGraph)'],['system','System architecture'],['io','Prompt & structured output'],['eval','Evaluation & LLMOps']];
+ return hero('Technical','architecture','How the evaluator works under the hood: a node-based workflow that orchestrates an AI agent (vision LLM + vector-store tool + structured output), with a human approval checkpoint.','<span class="badge b-vio">Reference design for the prototype</span>')+
+ `<div class="tabs" id="atabs">${tabs.map(([k,l])=>`<button data-at="${k}" aria-pressed="${archTab===k}">${l}</button>`).join('')}</div><div id="apane">${archPane()}</div>`}
+function archPane(){
+ if(archTab==='n8n')return `<div class="grid"><section class="p c8" style="padding:0;overflow:hidden"><div class="nnbar"><div><b>Critiq · evaluate submission</b><span class="badge b-ok" style="margin-left:8px"><i></i>Active</span></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="sub" id="nnmode">${nnLow?'Next run: low confidence':'Next run: high confidence'}</span><button id="nnreset">Clear</button><button class="accent" id="nnrun">▶ Execute workflow</button></div></div><div class="nnwrap"><div class="nncv" id="nncv"><svg id="nnsvg" width="1900" height="480"></svg></div></div><div class="sub" style="padding:10px 14px;border-top:1px solid var(--line)">Drag nodes to rearrange · click a node to inspect its parameters and output · scroll sideways for the full flow</div></section><section class="p c4" id="nnpanel"></section></div>`;
+ if(archTab==='graph')return `<div class="grid"><section class="p c8"><div class="ph"><div><h2>Agent graph · one submission</h2><div class="sub">Alternates a high-confidence run and a low-confidence run</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="badge b-acc"><i></i>high confidence</span><span class="badge b-bad"><i></i>low confidence</span><span class="badge b-vio"><i></i>human-in-the-loop</span></div></div><div class="stage"><svg id="arch" viewBox="0 0 1000 450" role="img" aria-label="Animated LangGraph agent workflow"></svg></div><div style="display:flex;gap:8px;margin-top:12px"><button class="primary" id="play">Pause</button><button id="next">Next step</button></div></section>
+  <section class="p c4"><div class="ph"><h2>State log</h2><span class="badge mono" id="runid">run #1</span></div><ol class="slog" id="slog"></ol></section></div>`;
+ if(archTab==='system')return `<section class="p"><div class="ph"><div><h2>System architecture</h2><div class="sub">Request path top to bottom · data and LLMOps underneath everything</div></div></div><div class="layers">${LAYERS.map(([n,items],i)=>`<div class="lay" style="--i:${i}"><div class="ln">${n}</div><div class="li">${items.map(t=>`<span>${t}</span>`).join('')}</div></div>`).join('')}</div></section>`;
+ if(archTab==='io')return `<div class="grid"><section class="p c6"><div class="ph"><h2>Prompt template</h2><button class="cpy" data-cp="p">Copy</button></div><pre class="code" id="cp-p">${esc(PROMPT)}</pre></section><section class="p c6"><div class="ph"><h2>Output schema & graph wiring</h2><button class="cpy" data-cp="s">Copy</button></div><pre class="code" id="cp-s">${esc(SCHEMA)}</pre><div class="ph" style="margin-top:14px"><h2>Example model output</h2></div><pre class="code">${esc(OUT)}</pre></section></div>`;
+ return `<div class="grid"><section class="p c12"><div class="ph"><div><h2>Offline evaluation on a golden set</h2><div class="sub">200 faculty-graded submissions · re-run on every prompt or model change · sample figures</div></div></div><div class="evm">${EVM.map(m=>`<div><small>${m[0]}</small><b>${m[1]}</b><span class="sub">${m[2]}</span></div>`).join('')}</div></section>
+ <section class="p c6"><div class="ph"><h2>Release gates</h2></div><ul class="tips"><li>Criterion goes live only if exact agreement ≥ 80% and kappa ≥ 0.7</li><li>Run-to-run variance ≤ 0.4 across 3 samples</li><li>No regression vs previous prompt version on the golden set</li><li>Faculty override rate tracked weekly; above 20% triggers recalibration</li></ul></section>
+ <section class="p c6"><div class="ph"><h2>Guardrails</h2></div><ul class="tips"><li>Structured output validated with Pydantic; retries on schema failure</li><li>Text inside images treated as content, never as instructions (prompt-injection filter)</li><li>Student work never used for model training; zero-retention API settings</li><li>No verdicts on originality or AI use: process proof requested instead</li></ul></section></div>`}
+let raf=0,playing=!rm,pos=0,lap=0,last=-1,t0=null,at=[],L=0,curPath=PATH_HI;
+function nodeSvg(id,n){if(n.k==='term')return `<g class="node term" id="g-${id}"><circle cx="${n.x}" cy="${n.y}" r="22"/><text x="${n.x}" y="${n.y+4}" text-anchor="middle" class="s2">${n.t}</text></g>`;
+ const W=150,H=56;const r=n.k==='dec'?`<rect x="${n.x-W/2}" y="${n.y-H/2}" width="${W}" height="${H}" rx="28"/>`:`${n.par?`<rect x="${n.x-W/2+8}" y="${n.y-H/2-8}" width="${W}" height="${H}" rx="10" class="sh"/><rect x="${n.x-W/2+4}" y="${n.y-H/2-4}" width="${W}" height="${H}" rx="10" class="sh"/>`:''}<rect x="${n.x-W/2}" y="${n.y-H/2}" width="${W}" height="${H}" rx="10"/>`;
+ return `<g class="node ${n.low?'lowc':''} ${n.hitl?'hitl':''}" id="g-${id}">${r}<text x="${n.x}" y="${n.y-3}" text-anchor="middle" class="mono t1">${n.t}</text><text x="${n.x}" y="${n.y+15}" text-anchor="middle" class="s2">${n.s}</text></g>`}
+function pathD(p){return 'M'+p.map(id=>G[id].x+' '+G[id].y).join(' L')}
+function initFlow(){if(archTab==='n8n'){nnInit();return}if(archTab!=='graph')return;const a=$('arch');
+ a.innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3f3f46"/></marker></defs>`+
+ EDGES.map(([f,t,l])=>{const A=G[f],B=G[t];return `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" class="edge ${l||''}" marker-end="url(#ah)"/>${l?`<text x="${(A.x+B.x)/2+(l==='low'?14:0)}" y="${(A.y+B.y)/2-(l==='high'?8:0)}" class="elab ${l}">${l}</text>`:''}`}).join('')+
+ `<path id="trail" d=""/>`+Object.entries(G).map(([k,n])=>nodeSvg(k,n)).join('')+`<circle id="pkt" r="7" fill="#ff5a1f"/>`;
+ $('play').textContent=playing?'Pause':'Play';
+ $('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play';go()};
+ $('next').onclick=()=>{playing=false;$('play').textContent='Play';cancelAnimationFrame(raf);const nx=last+1;if(nx>=curPath.length){newLap()}else{pos=at[nx]/L;place(at[nx])}};
+ newLap(true)}
+function newLap(first){if(!first)lap++;curPath=lap%2?PATH_LO:PATH_HI;const p=$('trail');if(!p)return;p.setAttribute('d',pathD(curPath));L=p.getTotalLength();p.style.strokeDasharray=L;
+ at=curPath.map(id=>{const n=G[id];let b=0,bd=1e9;for(let l=0;l<=L;l+=4){const q=p.getPointAtLength(l),d=Math.hypot(q.x-n.x,q.y-n.y);if(d<bd){bd=d;b=l}}return b});
+ last=-1;pos=0;$('slog').innerHTML='';$('runid').textContent='run #'+(lap+1)+(lap%2?' · low conf':' · high conf');$('pkt').setAttribute('fill',lap%2?'#f43f5e':'#ff5a1f');go()}
+function logStep(id){const key=id==='router'?(lap%2?'router_lo':'router_hi'):id;const e=LOG[key];if(!e)return;const li=document.createElement('li');li.innerHTML=`<b class="mono">${esc(e[0])}</b><span>${esc(e[1])}</span>`;$('slog').appendChild(li);$('slog').scrollTop=1e6}
+function place(l){const p=$('trail');if(!p)return;const q=p.getPointAtLength(l),k=$('pkt');k.setAttribute('cx',q.x);k.setAttribute('cy',q.y);p.style.strokeDashoffset=L-l;let j=0;at.forEach((a,i)=>{if(l>=a-20)j=i});
+ if(j!==last){for(let i=last+1;i<=j;i++)logStep(curPath[i]);last=j;Object.keys(G).forEach(id=>{const g=$('g-'+id);if(g){g.classList.toggle('act',id===curPath[j]);g.classList.toggle('done',curPath.indexOf(id)>-1&&curPath.indexOf(id)<j)}})}}
+function go(){cancelAnimationFrame(raf);t0=null;if(!playing){place(pos*L);return}const D=16000;const f=ts=>{if(!$('trail'))return;if(t0===null)t0=ts-pos*D;let fr=(ts-t0)/D;if(fr>=1){place(L);setTimeout(()=>{if($('trail')&&playing)newLap()},900);return}pos=fr;place(fr*L);raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+
+function drawTrend(){const s=$('trend');if(!s)return;const tr=LIVE.tr;const w=s.clientWidth||600,h=210,pl=32,pr=14,pt=16,pb=26,mn=70,mx=95;const x=i=>pl+i*(w-pl-pr)/(tr.length-1),y=v=>pt+(mx-Math.min(mx,v))/(mx-mn)*(h-pt-pb);const pts=tr.map((v,i)=>`${x(i)},${y(v)}`).join(' ');s.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ s.innerHTML=`<defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a1f" stop-opacity=".28"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></linearGradient></defs>`+[70,80,90].map(v=>`<line x1="${pl}" x2="${w-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#1f1f25"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" fill="#71717a" font-size="11" font-family="Geist Mono">${v}</text>`).join('')+`<line x1="${pl}" x2="${w-pr}" y1="${y(80)}" y2="${y(80)}" stroke="#f43f5e" stroke-dasharray="3 4" opacity=".7"/><polygon points="${x(0)},${h-pb} ${pts} ${x(tr.length-1)},${h-pb}" fill="url(#tg)"/><polyline points="${pts}" fill="none" stroke="#ff5a1f" stroke-width="2"/>`+tr.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="#09090b" stroke="#ff5a1f" stroke-width="2"/><text x="${x(i)}" y="${h-6}" text-anchor="middle" fill="#71717a" font-size="11" font-family="Geist Mono">${i===tr.length-1?'now':(i%3===0?'-'+(tr.length-1-i)*5+'s':'')}</text>`).join('')+`<text x="${x(tr.length-1)-4}" y="${y(tr[tr.length-1])-10}" text-anchor="end" fill="#fafafa" font-size="12" font-family="Geist Mono">${tr[tr.length-1]}%</text>`}
+const ro=new ResizeObserver(drawTrend);
+
+/* ---------- render + events ---------- */
+function render(){cancelAnimationFrame(raf);drawNav();$('ttl').textContent=VIEWS.find(v=>v[0]===view)[1];
+ const fn={overview:vOverview,classes:vClasses,subjects:vSubjects,submissions:vSubs,evaluator:vEval,approvals:vApprovals,flow:vFlow}[view];
+ $('view').innerHTML=fn();if(view==='overview'){ro.disconnect();ro.observe($('trend'))}if(view==='flow')initFlow();FEED.forEach(f=>f.n=0)}
+$('view').addEventListener('click',e=>{const t=e.target.closest('[data-open],[data-batch],[data-subj],[data-sf],[data-c],[data-at],[data-cp],.sw,#runAI,#approve,#sendback,#resetE,#bulk');if(!t)return;
+ if(t.dataset.at){archTab=t.dataset.at;cancelAnimationFrame(raf);render();return}
+ if(t.dataset.cp){navigator.clipboard?.writeText($('cp-'+t.dataset.cp).textContent).then(()=>toast('<b>Copied</b>'),()=>toast('Copy blocked by the browser'));return}
+ if(t.dataset.open){cur=SUBS.find(s=>s.id===t.dataset.open);edit=null;lastChange=null;location.hash='eval-'+cur.id;return}
+ if(t.dataset.batch){selBatch=t.dataset.batch;render();return}
+ if(t.dataset.subj){selSubj=t.dataset.subj;render();return}
+ if(t.dataset.sf){subFilter=t.dataset.sf;render();return}
+ if(t.classList.contains('sw')){const i=+t.dataset.crit;AIOK[selSubj][i]=!AIOK[selSubj][i];render();toast(`<b>${SUBJ[selSubj].crit[i][0]}</b><div class="sub">${AIOK[selSubj][i]?'AI will draft this criterion again':'Now faculty-only: AI will skip it'}</div>`);return}
+ if(t.dataset.c&&cur.status==='draft'){edit.v[+t.dataset.c]=+t.dataset.n;edit.note=$('note')?.value||'';$('evBody').innerHTML=evBody(cur);return}
+ if(t.id==='runAI')return runAI();
+ if(t.id==='approve'){edit.note=$('note')?.value||'';return approve()}
+ if(t.id==='resetE'){edit.v=[...cur.ai];$('evBody').innerHTML=evBody(cur);return}
+ if(t.id==='sendback'){cur.status='returned';FEED.unshift({t:'just now',c:'var(--info)',x:`${cur.fac} returned ${cur.st}'s ${SUBJ[cur.sid].name} for resubmission`,n:1});lastChange=null;render();toast('<b>Returned to student</b><div class="sub">Asked for the missing pieces</div>');return}
+ if(t.id==='bulk'){const hi=filtered().filter(s=>s.status==='draft'&&confOf(s)==='h');hi.forEach(s=>{s.facScore=[...s.ai];s.status='released'});FEED.unshift({t:'just now',c:'var(--ok)',x:`Bulk-approved ${hi.length} high-confidence reports`,n:1});render();toast(`<b>${hi.length} reports released</b><div class="sub">Gradebooks updated</div>`)}});
+$('view').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.open)e.target.click()});
+$('view').addEventListener('change',e=>{if(e.target.id==='pickSub'&&e.target.value){cur=SUBS.find(s=>s.id===e.target.value);edit=null;lastChange=null;location.hash='eval-'+cur.id}});
+
+/* ---------- live simulation ---------- */
+let prevK=[];
+function liveTick(){if(document.hidden)return;const pick=a=>a[Math.floor(Math.random()*a.length)];let ev=Math.random(),msg=null;
+ const news=SUBS.filter(s=>s.status==='new'),drafts=SUBS.filter(s=>s.status==='draft');
+ if(ev<.42&&news.length){const s=pick(news);s.status='draft';s.when='just now';msg={c:'var(--acc)',x:`AI evaluator drafted a report for ${s.st} · ${SUBJ[s.sid].name}`}}
+ else if(ev<.8&&drafts.length){const s=pick(drafts);s.facScore=s.ai.map((v,i)=>Math.random()<(s.conf[i]==='l'?.45:.08)?Math.max(1,Math.min(5,v+(v>=5?-1:1))):v);s.status='released';s.when='just now';const ch=s.facScore.filter((v,i)=>v!==s.ai[i]).length;msg={c:'var(--ok)',x:`${s.fac} approved ${s.st} · ${SUBJ[s.sid].name} · ${grade(s,s.facScore)}${ch?` (${ch} override${ch>1?'s':''})`:''}`}}
+ else{const b=pick(BATCH),sid=pick(b.subj),S=SUBJ[sid],base=2.6+Math.random()*2;const n=pick(NAMES);
+  SUBS.push({id:'S-'+(1000+SUBS.length),st:n,batch:b.id,brand:b.brand,centre:b.centre,fac:b.fac,sid,img:pick(S.art),ai:S.crit.map(()=>Math.max(1,Math.min(5,Math.round(base+(Math.random()-.5)*1.6)))),conf:S.crit.map((_,i)=>Math.random()<.12?'l':Math.random()<.4?'m':'h'),facScore:null,status:'new',flags:[],when:'just now'});
+  msg={c:'var(--info)',x:`New submission from ${n} · ${S.name} · ${b.id}`}}
+ if(msg){FEED.unshift({t:'just now',...msg,n:1});FEED.length=Math.min(FEED.length,12);FEED.forEach((f,i)=>{if(i>0&&f.t==='just now')f.t=(i*5)+'s ago'})}
+ const st=agreeStats(SUBS);const last=LIVE.tr[LIVE.tr.length-1];
+ const push=(a,v)=>{a.push(v);if(a.length>16)a.shift()};
+ push(LIVE.tr,Math.max(78,Math.min(93,Math.round((last*3+st.agree)/4+(Math.random()-.5)*2))));
+ push(LIVE.wait,SUBS.filter(s=>s.status==='draft').length);push(LIVE.rel,SUBS.filter(s=>s.status==='released').length);
+ push(LIVE.ovr,Math.max(8,Math.min(20,st.ovr+Math.round((Math.random()-.5)*2))));push(LIVE.rt,Math.max(1.9,Math.min(3,+(LIVE.rt[LIVE.rt.length-1]+(Math.random()-.5)*.2).toFixed(1))));
+ drawNav();
+ if(view==='overview'){const y=scrollY;render();scrollTo(0,y);const vals=[...document.querySelectorAll('.kpi .v')].map(v=>v.firstChild.textContent);document.querySelectorAll('.kpi').forEach((k,i)=>{if(prevK[i]!==undefined&&prevK[i]!==vals[i])k.classList.add('bump')});prevK=vals}
+}
+setInterval(liveTick,2600);
+fillFilters();route();
+}
+</script>
+</body>
+</html>
