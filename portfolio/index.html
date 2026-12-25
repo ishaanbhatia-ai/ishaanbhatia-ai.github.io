@@ -167,7 +167,7 @@ window.hx=h=>{const n=parseInt(h,16),l=(n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11;r
 @media (prefers-reduced-motion:reduce){.in,.fl{opacity:1;transform:none;animation:none}}
 </style>
 <header class="wrap" id="top">
-  <div class="nav"><div class="mk"><i>IB</i>Ishaan Bhatia</div><div class="ln"><a href="#studiolens">Critiq</a><a href="#cutline">Cutline</a><a href="#bidwise">Bidwise</a><a href="#work">Work</a><a href="#journey">Journey</a><a href="#contact">Contact</a></div><div style="display:flex;gap:8px;align-items:center"><button class="tgl" id="tgl" aria-label="Switch light or dark theme">☀ Light</button><div class="av"><b></b>Open to AI product roles</div></div></div>
+  <div class="nav"><div class="mk"><i>IB</i>Ishaan Bhatia</div><div class="ln"><a href="#studiolens">Critiq</a><a href="#cutline">Cutline</a><a href="#bidwise">Bidwise</a><a href="#saymotion">Saymotion</a><a href="#work">Work</a><a href="#journey">Journey</a><a href="#contact">Contact</a></div><div style="display:flex;gap:8px;align-items:center"><button class="tgl" id="tgl" aria-label="Switch light or dark theme">☀ Light</button><div class="av"><b></b>Open to AI product roles</div></div></div>
   <div class="hero" id="hero">
     <div class="ghost" aria-hidden="true">portfolio</div>
     <div>
@@ -279,6 +279,25 @@ window.hx=h=>{const n=parseInt(h,16),l=(n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11;r
     <div class="shot" id="shot3"><div class="win"><div class="bar"><i></i><i></i><i></i><span id="shotlbl3">Bidwise · Overview</span></div><div class="slides"><img src="bidwise_overview.jpg" alt="Bidwise overview with proposals sent, win rate and getting-started steps" class="on" loading="lazy"><img src="bidwise_job.jpg" alt="Bidwise job with fit score, suggested price and drafted proposal" loading="lazy"><img src="bidwise_profile.jpg" alt="Bidwise Upwork profile ready to paste, with character counts" loading="lazy"></div></div><div class="stabs" role="tablist"><button aria-selected="true" data-i="0">Overview</button><button aria-selected="false" data-i="1">Job and pitch</button><button aria-selected="false" data-i="2">Portal profile</button></div></div>
   </div>
 </section>
+
+<section class="wrap" id="saymotion" style="padding-top:0">
+  <div class="feat">
+    <div>
+      <span class="kick">Open source · voice AI agent</span>
+      <h3>Say<span style="color:var(--or)">motion</span></h3>
+      <p style="margin:0;color:#d6d0ca">Talk to a motion-graphics app and watch it animate. Say "make the title pop in with a little overshoot" and a voice agent turns it into real layers, keyframes and effects in EffectCraft, an open-source After Effects-style compositor.</p>
+      <ul>
+        <li>Gemini with function calling over the engine's MCP tools; it sees each rendered frame to check its own work</li>
+        <li>Safety first: the engine is confined to one folder, tools are allow-listed (no scripts, no file running), secrets never reach it</li>
+        <li>Security-audited before use: four known library vulnerabilities patched, RustSec audit on every push</li>
+        <li>CI builds the real engine and renders this demo end to end on every change</li>
+      </ul>
+      <a class="btn" href="https://github.com/ishaanbhatia-ai/saymotion" target="_blank" rel="noopener">See the code ↗</a>
+      <p class="small mute" style="margin-top:12px">Python · Gemini · Model Context Protocol · Rust engine (EffectCraft, MIT/Apache-2.0). Independent project, not affiliated with Adobe or ArtCraft.</p>
+    </div>
+    <div class="shot"><div class="win"><div class="bar"><i></i><i></i><i></i><span>Saymotion · rendered by the engine</span></div><div class="slides" style="aspect-ratio:16/9"><img src="saymotion_demo.gif" style="object-fit:contain;object-position:center" alt="Title card animated by voice requests: Saymotion pops in, then an orange subtitle slides up" class="on" loading="lazy"></div></div></div>
+  </div>
+</section>
 <style>
 .proj{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(16px,4vw,56px);padding:clamp(28px,4vw,48px) 0;border-top:1px solid var(--line)}
 @media(max-width:820px){.proj{grid-template-columns:1fr}}
@@ -380,7 +399,7 @@ window.hx=h=>{const n=parseInt(h,16),l=(n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11;r
   <div class="row"><a class="btn" href="mailto:ishanbhatia0@gmail.com">ishanbhatia0@gmail.com</a><a class="btn alt" href="https://linkedin.com/in/ishaanbhatia" target="_blank" rel="noopener">LinkedIn ↗</a></div>
   <p class="small mute" style="margin-top:40px">© 2026 Ishaan Bhatia · Mumbai</p>
 </section>
-<nav class="dock" aria-label="Sections"><a href="#top">Home</a><a href="#impact">Impact</a><a href="#work">Work</a><a href="#journey">Journey</a><a href="#studiolens">Critiq</a><a class="c" href="#cutline">Cutline</a><a href="#bidwise">Bidwise</a></nav>
+<nav class="dock" aria-label="Sections"><a href="#top">Home</a><a href="#impact">Impact</a><a href="#work">Work</a><a href="#journey">Journey</a><a href="#studiolens">Critiq</a><a class="c" href="#cutline">Cutline</a><a href="#bidwise">Bidwise</a><a href="#saymotion">Saymotion</a></nav>
 
 <script>
 {
