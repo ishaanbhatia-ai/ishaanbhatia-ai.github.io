@@ -411,6 +411,16 @@ window.hx=h=>{const n=parseInt(h,16),l=(n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11;r
 .dock a:hover{background:#222}
 .dock a.c{background:var(--or);color:#0a0a0a}
 </style>
+<style>
+.ps{display:grid;gap:12px;margin-top:26px}.ps a{display:grid;grid-template-columns:132px minmax(0,1fr);gap:clamp(16px,2.4vw,30px);align-items:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;color:inherit;text-decoration:none}.ps a:hover{border-color:var(--or)}.ps img{width:132px;height:132px;object-fit:cover;border-radius:12px;display:block}.ps b{display:block;font-size:clamp(20px,2.3vw,28px);line-height:1.18;letter-spacing:-.02em;font-weight:600}.ps span{display:block;margin-top:8px;font-size:15px}@media(max-width:560px){.ps a{grid-template-columns:92px minmax(0,1fr)}.ps img{width:92px;height:92px}}
+</style>
+<section class="wrap" id="posts" style="padding-top:0;padding-bottom:clamp(56px,9vw,130px)">
+  <h2>What I'm <span style="color:var(--or)">posting.</span></h2>
+  <div class="ps">
+    <!-- newest first -->
+    <a href="https://www.linkedin.com/feed/update/urn:li:activity:7544634229188530176/" target="_blank" rel="noopener"><img src="posts/2027-01-01.jpg" alt="Video still: a concept phone under the words Shot on code" width="132" height="132" loading="lazy"><div><b>I don't edit videos. I built an AI pipeline that does.</b><span class="mute">1 January 2027, on LinkedIn, with a 12-second video</span></div></a>
+  </div>
+</section>
 <section class="wrap cta" id="contact">
   <span class="kick">Contact</span>
   <h2>Let's build AI<br>people <span>actually use.</span></h2>
